@@ -1,0 +1,15 @@
+{
+ "oyun": "komikan",
+ "yollar": {
+  "kit": "kit",
+  "oyun": "game",
+  "araclar": "tools"
+ },
+ "moduller": {
+  "ag": true,
+  "cekirdek": true,
+  "duzen": true,
+  "seramik": true,
+  "takim": true
+ }
+}

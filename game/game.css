@@ -1,0 +1,37 @@
+/* Komikan · tahta, taşlar ve oyuna özel parçalar. Tahta renkleri görünüm setinden (--kb tahta, --kd in, --kl çizgi) gelir. */
+:root{--kb:#d7a85f;--kd:#b7864a;--kl:#4a2c14;
+  --bg:#efe3c8;--panel:#fbf5ea;--ink:#1d1a17;--muted:#6d6253;--line:#d8c9a8;--accent:#23305e;--on-accent:#f4ecdc;--gold:#c9982f;--warn:#b3261e;--p1:#fbf6ec;--p2:#d98a2b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14182b;--panel:#1f2440;--ink:#efe6d6;--muted:#a99f8f;--line:#343a5c;--accent:#e0a64a;--on-accent:#1b1406;--gold:#e0b04a;--warn:#ff8a7a}}
+:root[data-theme="dark"]{--bg:#14182b;--panel:#1f2440;--ink:#efe6d6;--muted:#a99f8f;--line:#343a5c;--accent:#e0a64a;--on-accent:#1b1406;--gold:#e0b04a;--warn:#ff8a7a}
+#board{user-select:none;-webkit-user-select:none}
+.kplate{stroke:rgba(0,0,0,.25);stroke-width:2}
+.kplate-sh{fill:#000;opacity:.28;transform:translate(4px,10px)}
+.kden{stroke:var(--kl);stroke-width:4;stroke-linejoin:round}
+.kline{stroke:var(--kl);stroke-width:3.5;stroke-linecap:round;fill:none}
+.kframe{stroke-width:4.5}
+.kdot{fill:var(--kl)}
+.ktrail{stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-dasharray:2 14;opacity:.7;pointer-events:none}
+.psh{fill:#000;opacity:.3}
+.dog .dside{fill:#c9b89a}.dog .dtop{fill:#fbf6ec;stroke:#3a2a1a;stroke-width:2.5}.dog .dring{fill:none;stroke:#d4c3a4;stroke-width:2.5}
+.dog image,.puma image{pointer-events:none}
+.selr{fill:none;stroke:#b3261e;stroke-width:6}
+.puma .pside{fill:#8f531a}.puma .ptop{fill:#d98a2b;stroke:#2a1608;stroke-width:3}.puma .pring{fill:none;stroke:#e9a84a;stroke-width:5}
+.puma .spot{fill:#2a1608;opacity:.92}
+.kgo{fill:#2f9e5a;stroke:#fff;stroke-width:3;opacity:.92;pointer-events:none}
+.kjump{fill:none;stroke:#b3261e;stroke-width:7;pointer-events:none;animation:kpulse 1.2s ease-in-out infinite}
+.kend{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:8 7;pointer-events:none}
+.khint,.ktip{fill:none;stroke:#fff;stroke-width:5;stroke-dasharray:9 7;pointer-events:none;animation:kpulse 1.3s ease-in-out infinite}
+.ktip{stroke:#ffd45a;stroke-width:7}
+.kcap{fill:none;stroke:#b3261e;stroke-width:5;opacity:.0;animation:kfade 1s ease-out}
+.kbad{fill:none;stroke:#b3261e;stroke-width:6;pointer-events:none;animation:kfade .7s ease-out forwards}
+.kcell{fill:transparent;cursor:pointer}
+@keyframes kpulse{50%{opacity:.35}}
+@keyframes kfade{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.kjump,.khint,.ktip{animation:none}}
+.tprev{display:inline-flex;align-items:center;flex:none;width:54px;height:36px}
+.tprev img{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}.tprev img+img{margin-inline-start:-12px}
+.tprev i{display:block;width:28px;height:28px;border-radius:50%;box-shadow:0 2px 2px rgba(0,0,0,.35)}
+.tprev .tp-d{background:#fbf6ec;border:2px solid #3a2a1a}.tprev .tp-p{margin-inline-start:-10px;background:radial-gradient(circle at 35% 35%,#2a1608 2.5px,transparent 3px),radial-gradient(circle at 65% 40%,#2a1608 2.5px,transparent 3px),radial-gradient(circle at 50% 68%,#2a1608 2.5px,transparent 3px),#d98a2b;border:2px solid #2a1608}
+.kintro{display:flex;justify-content:center;margin:-4px 0 8px}
+.kmini{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.tstep{margin:0;font-size:13px;color:var(--muted)}

@@ -1,0 +1,104 @@
+# Android: main'e her gönderimde ya da elle çalıştırılınca derlenir. Native klasör depoda tutulmaz; her derlemede `cap add android` ile üretilir,
+# tools/native_ayar.py ile ayarlanır (sürüm, AdMob uygulama kimliği, yayın imzası), simgeler assets/ içinden üretilir.
+# Çıktılar (Releases > apk-N):
+#   komikan-debug.apk  : deneme sürümü, telefona doğrudan kurulur (deneme alımı açık, ödeme bağlı değil).
+#   komikan.aab        : Google Play'e yüklenecek mağaza sürümü. Yalnız imza gizlileri tanımlıysa üretilir.
+# Gizliler (Settings > Secrets and variables > Actions). Hepsi isteğe bağlı; olmayan kısım atlanır:
+#   KMK_KEYSTORE_BASE64, KMK_KEYSTORE_PASSWORD, KMK_KEY_ALIAS, KMK_KEY_PASSWORD  : yükleme anahtarı (.jks, base64)
+#   ADMOB_APP_ANDROID, ADMOB_BANNER_ANDROID, ADMOB_REWARDED_ANDROID              : AdMob (yoksa Google'ın deneme kimlikleri)
+#   GOOGLE_SERVICES_JSON                                                          : Firebase ölçümü (google-services.json içeriği)
+name: Android APK
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['.github/workflows/ios-ipa.yml', 'docs/**', '**.md', 'tests/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+jobs:
+  build:
+    # Dakika tasarrufu (kullanıcı, 28 Kasım 2026: "github action limitlerine takılmadan"): gönderimde yalnız commit mesajında [derle] varsa,
+    # ya da Actions > Run workflow ile elle başlatılınca çalışır.
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[derle]') }}
+    runs-on: ubuntu-latest
+    env:
+      KS: ${{ secrets.KMK_KEYSTORE_BASE64 }}
+      GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      ADMOB_APP_ANDROID: ${{ secrets.ADMOB_APP_ANDROID }}
+      ADMOB_BANNER_ANDROID: ${{ secrets.ADMOB_BANNER_ANDROID }}
+      ADMOB_REWARDED_ANDROID: ${{ secrets.ADMOB_REWARDED_ANDROID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      # Koşucunun kendi Android SDK'sı kullanılır. (android-actions/setup-android@v3 kendi cmdline-tools'unu kurarken
+      # sdkmanager 1 ile çıkıyordu — 22 Kasım 2026'daki ilk derleme bu adımda düştü.)
+      - name: Android SDK (platform 36)
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          if [ -z "$SM" ]; then echo "sdkmanager bulunamadı: $SDK"; ls -R "$SDK" | head -40; exit 1; fi
+          yes | "$SM" --licenses > /dev/null 2>&1 || true
+          "$SM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          echo "ANDROID_HOME=$SDK" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK" >> $GITHUB_ENV
+      - run: npm install --no-audit --no-fund
+      - name: Firebase ölçümü (yalnız google-services.json gizlisi varsa)
+        if: env.GS != ''
+        run: npm install --no-audit --no-fund @capacitor-firebase/analytics@8 firebase@12
+      - run: python3 tools/www.py
+      - run: npx cap add android
+      - name: Yerel ayarlar ve simgeler
+        run: |
+          YAPI=$((100 + ${{ github.run_number }})) python3 tools/native_ayar.py android
+          python3 tools/ag_yerel.py komikan
+          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#0d1530' --iconBackgroundColorDark '#0d1530' --splashBackgroundColor '#0d1530' --splashBackgroundColorDark '#0d1530'
+          if [ -n "$GS" ]; then printf '%s' "$GS" > android/app/google-services.json; echo "Firebase bağlandı"; fi
+      - run: npx cap sync android
+      - name: Deneme APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: APK'yı adlandır
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk komikan-debug.apk
+      - name: Mağaza AAB (yalnız imza gizlileri varsa)
+        if: env.KS != ''
+        env:
+          KMK_KEYSTORE_PASSWORD: ${{ secrets.KMK_KEYSTORE_PASSWORD }}
+          KMK_KEY_ALIAS: ${{ secrets.KMK_KEY_ALIAS }}
+          KMK_KEY_PASSWORD: ${{ secrets.KMK_KEY_PASSWORD }}
+        run: |
+          python3 tools/www.py --yayin
+          npx cap copy android
+          echo "$KS" | base64 -d > $RUNNER_TEMP/komikan.jks
+          cd android && KMK_KEYSTORE=$RUNNER_TEMP/komikan.jks ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab ../komikan.aab
+          rm -f $RUNNER_TEMP/komikan.jks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: komikan-android
+          path: |
+            komikan-debug.apk
+            komikan.aab
+          if-no-files-found: ignore
+      - name: Release olarak yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Komikan Android ${{ github.run_number }}
+          body: |
+            komikan-debug.apk: telefona kurmak için deneme sürümü (debug; deneme alımı açık).
+            komikan.aab: Google Play'e yüklenecek imzalı mağaza sürümü (yalnız imza gizlileri tanımlıysa vardır). Yapı numarası ${{ github.run_number }} + 100.
+          files: |
+            komikan-debug.apk
+            komikan.aab
+          fail_on_unmatched_files: false

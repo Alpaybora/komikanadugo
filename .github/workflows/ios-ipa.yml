@@ -1,0 +1,117 @@
+# iOS: main'e her gönderimde ya da elle çalıştırılınca GitHub'ın Mac makinesinde derlenir (bilgisayarında Mac gerekmez).
+# Native klasör depoda tutulmaz; Android'deki gibi her derlemede `cap add ios` ile üretilir ve tools/native_ayar.py ile ayarlanır.
+# En düşük iOS sürümü 15 (Capacitor varsayılanı); en yeni Xcode ile derlenir, App Store'un "en yeni SDK" şartı böyle karşılanır.
+# (Tintema v70'te en düşük sürüm 27.0 yapıldı; bu, iOS 27'den eski iPhone'larda kurulumu engeller. Burada bilerek yapılmadı.)
+# Yapı numarası tarih-saatten (YYYYAAGGSSDD): her yüklemede büyür.
+#
+# Apple gizlileri yoksa: imzasız IPA üretir (Releases > ipa-N), yalnız derlemenin çalıştığını gösterir.
+# Apple gizlileri varsa: mağaza sürümünü (YAYIN açık) imzalar ve TestFlight'a yükler. Gerekli gizliler:
+#   APPLE_TEAM_ID   : Apple geliştirici takım kimliği (10 karakter)
+#   ASC_KEY_ID      : App Store Connect API anahtarının kimliği
+#   ASC_ISSUER_ID   : App Store Connect "Issuer ID"
+#   ASC_KEY_P8      : indirilen AuthKey_XXXX.p8 dosyasının içeriği (olduğu gibi)
+# İsteğe bağlı: ADMOB_APP_IOS, ADMOB_BANNER_IOS, ADMOB_REWARDED_IOS (yoksa deneme kimlikleri), GOOGLE_SERVICE_INFO_PLIST (Firebase ölçümü).
+# Önce App Store Connect'te com.alpaybora.komikan paket kimliğiyle uygulama kaydı açılmış olmalı (docs/YAYIN-KURULUMU.md).
+name: iOS IPA
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['.github/workflows/android-apk.yml', 'docs/**', '**.md', 'tests/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ios-ipa
+  cancel-in-progress: true
+jobs:
+  build:
+    # Dakika tasarrufu (kullanıcı, 28 Kasım 2026: "github action limitlerine takılmadan"): gönderimde yalnız commit mesajında [derle] varsa,
+    # ya da Actions > Run workflow ile elle başlatılınca çalışır.
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[derle]') }}
+    runs-on: xcode-27   # Apple, 28 Nisan 2026'dan beri en az iOS 26 SDK ister; macos-15 imajındaki en yeni Xcode 16.4'tür (yerli.json)
+    env:
+      HAZIR: ${{ secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
+      GSI: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+      ADMOB_APP_IOS: ${{ secrets.ADMOB_APP_IOS }}
+      ADMOB_BANNER_IOS: ${{ secrets.ADMOB_BANNER_IOS }}
+      ADMOB_REWARDED_IOS: ${{ secrets.ADMOB_REWARDED_IOS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Xcode ve SDK denetimi
+        # En yeni SDK ile derlenir (kullanıcı, 30 Kasım 2026): xcode-27 koşucusu iOS 27 SDK verir. Apple'ın bugünkü alt sınırı iOS 26 SDK'dır.
+        # Koşucu etiketi yanlışsa (örneğin macos-15: en yeni Xcode 16.4) derleme eski SDK ile sessizce sürer; burada erken düşsün.
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          xcodebuild -version
+          SDK=$(xcodebuild -showsdks | sed -n 's/.*-sdk iphoneos\([0-9][0-9.]*\).*/\1/p' | sort -V | tail -1)
+          echo "iPhoneOS SDK: $SDK"
+          if [ -z "$SDK" ] || [ "${SDK%%.*}" -lt 27 ]; then
+            echo "::error::iOS SDK ${SDK:-bulunamadı}; En yeni SDK 27 bekleniyor (App Store'un alt sınırı 26). Koşucu etiketi xcode-27 olmalı (yerli.json)."; exit 1
+          fi
+      - run: npm install --no-audit --no-fund
+      - name: Firebase ölçümü (yalnız GoogleService-Info.plist gizlisi varsa)
+        if: env.GSI != ''
+        run: npm install --no-audit --no-fund @capacitor-firebase/analytics@8 firebase@12
+      - name: Web dosyaları (Apple gizlileri varsa mağaza sürümü)
+        run: if [ "$HAZIR" = "true" ]; then python3 tools/www.py --yayin; else python3 tools/www.py; fi
+      - run: npx cap add ios
+      - name: Yerel ayarlar ve simgeler
+        run: |
+          YAPI=$(TZ=Europe/Istanbul date +%Y%m%d%H%M); echo "YAPI=$YAPI" >> $GITHUB_ENV
+          YAPI=$YAPI python3 tools/native_ayar.py ios
+          python3 tools/ag_yerel.py komikan
+          npx --yes @capacitor/assets@3 generate --ios --iconBackgroundColor '#0d1530' --iconBackgroundColorDark '#0d1530' --splashBackgroundColor '#0d1530' --splashBackgroundColorDark '#0d1530'
+          if [ -n "$GSI" ]; then printf '%s' "$GSI" > ios/App/App/GoogleService-Info.plist; echo "Firebase bağlandı (plist Xcode projesine eklenmeli: docs/YAYIN-KURULUMU.md)"; fi
+      - run: npx cap sync ios
+      - name: İmzasız IPA (Apple gizlileri yokken)
+        if: env.HAZIR != 'true'
+        run: |
+          set -o pipefail
+          echo "::warning::Apple gizlileri tanımlı değil; imzasız IPA üretildi, TestFlight'a yüklenmedi."
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive | tail -30
+          mkdir -p Payload && cp -R build/App.xcarchive/Products/Applications/App.app Payload/
+          zip -qr komikan.ipa Payload
+          echo "IMZA=imzasiz" >> $GITHUB_ENV
+      - name: Arşivle, imzala ve TestFlight'a yükle
+        if: env.HAZIR == 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        working-directory: ios/App
+        run: |
+          set -eo pipefail
+          KEY=$RUNNER_TEMP/AuthKey.p8; printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath $RUNNER_TEMP/Komikan.xcarchive DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic $AUTH archive | tail -40
+          cat > $RUNNER_TEMP/export.plist <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/Komikan.xcarchive -exportOptionsPlist $RUNNER_TEMP/export.plist \
+            -exportPath $RUNNER_TEMP/out $AUTH | tail -40
+          rm -f "$KEY"
+          echo "IMZA=testflight" >> $GITHUB_ENV
+          echo "Yüklendi: sürüm 1.0.0 ($YAPI). App Store Connect > TestFlight'ta 5-30 dk içinde görünür."
+      - name: Release olarak yayınla (imzasız IPA)
+        if: env.HAZIR != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ipa-${{ github.run_number }}
+          name: Komikan iOS ${{ env.YAPI }} (imzasız)
+          body: "Yapı numarası ${{ env.YAPI }}. İmzasız derleme denetimi; Apple gizlileri eklenince TestFlight'a kendiliğinden yüklenir."
+          files: komikan.ipa

@@ -1,0 +1,8 @@
+{
+  "appId": "com.alpaybora.komikan",
+  "appName": "Komikan",
+  "webDir": "www",
+  "backgroundColor": "#14182b",
+  "android": { "backgroundColor": "#14182b" },
+  "ios": { "backgroundColor": "#14182b", "contentInset": "never" }
+}

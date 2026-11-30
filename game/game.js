@@ -9,6 +9,8 @@
   const olc = (ad, d) => { if (Kit.olc) try { Kit.olc(ad, d || {}); } catch (e) {} };
   const X = c => 60 + c * 90, Y = r => 60 + (r + 2) * 90;   // tahta: viewBox 0 0 480 660
   const pk = i => P[i].c + ',' + P[i].r;
+  // Görsel yolu: tek dosya sürümünde (tools/tek-dosya.py) görseller window.KMK_IMG içinde gömülü gelir.
+  const img = p => (window.KMK_IMG && window.KMK_IMG[p]) || p;
   const NAME = { H: () => tx('Puma'), D: () => tx('Köpekler') };
 
   // ---------- Tahtalar (görünüm setleri). Takım tahtaları masalar takim modülünün dokularını kullanır ----------
@@ -22,7 +24,7 @@
     tuz: { name: tx('Tuz gölü'), desc: tx('Atacama tuz düzlüğü.'), price: 60, vars: { '--kb': '#ece7dc', '--kd': '#d3cab8', '--kl': '#6d6253' } },
     yosun: { name: tx('Araukarya'), desc: tx('Orman yeşili, reçine çizgiler.'), price: 80, vars: { '--kb': '#3f5a3a', '--kd': '#2e4529', '--kl': '#e6d7a8' } }
   };
-  TK.forEach(x => { SETS['tk_' + x.id] = { name: x.ad[dil()].replace(/ takımı| set/, '') + ' · ' + tx('tahta'), desc: x.not[dil()], price: 90, doku: MasaTakim.yol(x).doku, vars: { '--kb': '#555', '--kd': '#444', '--kl': TKL[x.id] || '#f2e6cf' } }; });
+  TK.forEach(x => { SETS['tk_' + x.id] = { name: x.ad[dil()].replace(/ takımı| set/, '') + ' · ' + tx('tahta'), desc: x.not[dil()], price: 90, doku: img(MasaTakim.yol(x).doku), vars: { '--kb': '#555', '--kd': '#444', '--kl': TKL[x.id] || '#f2e6cf' } }; });
   const setOf = () => SETS[E.p.set] || SETS.toprak;
   const swSet = id => { const st = SETS[id]; return st && st.doku ? '<i class="sw" style="background:#333 url(&quot;' + st.doku + '&quot;) center/cover"></i>' : '<i class="sw" style="background:linear-gradient(135deg,' + st.vars['--kb'] + ' 60%,' + st.vars['--kd'] + ' 60%)"></i>'; };
 
@@ -30,8 +32,8 @@
   const SR = [['iznik_fildisi', 'safir_lacivert', 'İznik fildişi ve safir'], ['buz_porselen', 'obsidyen_bakir', 'Buz porseleni ve obsidyen'], ['opal_bahce', 'deniz_camgobegi', 'Opal bahçe ve deniz camgöbeği'],
     ['gunbatimi_kehribar', 'erguvan_sedef', 'Gün batımı kehribarı ve erguvan'], ['mercan_seramik', 'yesim_sir', 'Mercan ve yeşim'], ['toprak_karisimi', 'gece_mercani', 'Toprak ve gece mavisi']];
   const TAS = { std: { name: tx('Klasik'), desc: tx('Krem köpekler, benekli puma.'), price: 0 } };
-  SR.forEach((s, i) => { TAS['sr0' + (i + 1)] = { name: tx('Seramik') + ' · ' + tx(s[2]), desc: tx('El sırlı seramik taşlar, metal halkalı.'), price: 60, g: 'sera', img: ['game/img/seramik/' + s[0] + '.webp', 'game/img/seramik/' + s[1] + '.webp'] }; });
-  TK.forEach(x => { const y = MasaTakim.yol(x); TAS['tk_' + x.id] = { name: x.ad[dil()].replace(/ takımı| set/, '') + ' · ' + tx('taşlar'), desc: x.not[dil()], price: 60, g: 'tk', img: y.tasGorsel }; });
+  SR.forEach((s, i) => { TAS['sr0' + (i + 1)] = { name: tx('Seramik') + ' · ' + tx(s[2]), desc: tx('El sırlı seramik taşlar, metal halkalı.'), price: 60, g: 'sera', img: [img('game/img/seramik/' + s[0] + '.webp'), img('game/img/seramik/' + s[1] + '.webp')] }; });
+  TK.forEach(x => { const y = MasaTakim.yol(x); TAS['tk_' + x.id] = { name: x.ad[dil()].replace(/ takımı| set/, '') + ' · ' + tx('taşlar'), desc: x.not[dil()], price: 60, g: 'tk', img: y.tasGorsel.map(img) }; });
   const tasRec = () => { const r = rec(); r.tas = r.tas || { own: ['std'], on: 'std' }; if (!TAS[r.tas.on]) r.tas.on = 'std'; return r.tas; };
   const tasOwns = id => E.p.full || tasRec().own.indexOf(id) >= 0;
   const tasOn = () => TAS[tasRec().on] || TAS.std;
@@ -192,7 +194,7 @@
     return '<div class="fld"><span>' + (only === 'sera' ? tx('Seramik taşlar') : tx('Taşlar: köpekler ve puma')) + ' <small class="cnt">' + ids.filter(tasOwns).length + ' / ' + ids.length + '</small></span><div class="shop grid">'
       + ids.map(id => '<div class="it">' + tasPrev(id) + '<div class="tx"><b>' + esc(TAS[id].name) + '</b><small>' + esc(TAS[id].desc) + '</small></div>' + useBtn(T.on === id, 'kmk-tas', id, TAS[id].price, tasOwns(id)) + '</div>').join('') + '</div></div>';
   }
-  const takimRaf = ayar => { const h = window.MasaTakim ? MasaTakim.raf(ayar) : ''; return h ? '<div class="fld"><span>' + tx('Takımlar: tahta ve taşlar aynı temadan') + '</span>' + h + '<p class="note">' + MasaTakim.alt() + ' ' + tx('İki parçayı birlikte alınca indirim uygulanır; sende olan parçanın parası yeniden alınmaz.') + '</p></div>' : ''; };
+  const takimRaf = ayar => { const h = window.MasaTakim ? MasaTakim.raf(ayar).replace(/game\/img\/[a-z0-9_\/]+\.webp/g, img) : ''; return h ? '<div class="fld"><span>' + tx('Takımlar: tahta ve taşlar aynı temadan') + '</span>' + h + '<p class="note">' + MasaTakim.alt() + ' ' + tx('İki parçayı birlikte alınca indirim uygulanır; sende olan parçanın parası yeniden alınmaz.') + '</p></div>' : ''; };
   const refresh = () => { const k = Kit.dlg && Kit.dlg.kind; if (S.G) S.render(); if (k === 'sahip' && S.showOwned) S.showOwned(); else if (k === 'carsi') S.showShop(); };
   Kit.on('kmk-tas', b => {
     const id = b.dataset.val, T = tasRec(), t = TAS[id]; if (!t) return;

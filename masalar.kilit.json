@@ -1,6 +1,6 @@
 {
  "not": "Bu dosyayı kur.js yazar. Aşağıdaki dosyalar ortak depodan gelir (github.com/Alpaybora/masalar); oyunun içinde elle düzenlenmez.",
- "surum": "21",
+ "surum": "24",
  "dosyalar": {
   "kit/alpaybora-network.js": {
    "modul": "ag",
@@ -52,7 +52,7 @@
   },
   "kit/i18n.js": {
    "modul": "cekirdek",
-   "ozet": "576d87902c632e48"
+   "ozet": "0ef5d9457ac29fdc"
   },
   "kit/kit.css": {
    "modul": "cekirdek",
@@ -82,197 +82,9 @@
    "modul": "cekirdek",
    "ozet": "389a0308bd05b5e4"
   },
-  "kit/lang/af.js": {
-   "modul": "cekirdek",
-   "ozet": "c141ea9043ccbe2e"
-  },
-  "kit/lang/ar.js": {
-   "modul": "cekirdek",
-   "ozet": "d77c6931ef7e77e7"
-  },
-  "kit/lang/az.js": {
-   "modul": "cekirdek",
-   "ozet": "876ae6ccee2b26d6"
-  },
-  "kit/lang/be.js": {
-   "modul": "cekirdek",
-   "ozet": "ff976d05c967c84b"
-  },
-  "kit/lang/bg.js": {
-   "modul": "cekirdek",
-   "ozet": "fe335023df01aa7b"
-  },
-  "kit/lang/bs.js": {
-   "modul": "cekirdek",
-   "ozet": "4dff72f83cc62798"
-  },
-  "kit/lang/cnr.js": {
-   "modul": "cekirdek",
-   "ozet": "f496b8a9c8d6ecdf"
-  },
-  "kit/lang/cs.js": {
-   "modul": "cekirdek",
-   "ozet": "7852016f2f7aeb74"
-  },
-  "kit/lang/da.js": {
-   "modul": "cekirdek",
-   "ozet": "3a9057a8c1fffc34"
-  },
-  "kit/lang/de.js": {
-   "modul": "cekirdek",
-   "ozet": "18ee3772c99f812a"
-  },
-  "kit/lang/el.js": {
-   "modul": "cekirdek",
-   "ozet": "81c6b817e6f7e0b8"
-  },
   "kit/lang/en.js": {
    "modul": "cekirdek",
    "ozet": "7e2a0a44bceeb3c0"
-  },
-  "kit/lang/es.js": {
-   "modul": "cekirdek",
-   "ozet": "f4d7509d83ec9654"
-  },
-  "kit/lang/et.js": {
-   "modul": "cekirdek",
-   "ozet": "1e4bbf0f2587eb4c"
-  },
-  "kit/lang/fa.js": {
-   "modul": "cekirdek",
-   "ozet": "0ae4619defff2932"
-  },
-  "kit/lang/fi.js": {
-   "modul": "cekirdek",
-   "ozet": "80cebcb9a977ff94"
-  },
-  "kit/lang/fr.js": {
-   "modul": "cekirdek",
-   "ozet": "5f34ef6c1e5dedce"
-  },
-  "kit/lang/ga.js": {
-   "modul": "cekirdek",
-   "ozet": "174fbfc451011361"
-  },
-  "kit/lang/he.js": {
-   "modul": "cekirdek",
-   "ozet": "9a41973ba9dfd167"
-  },
-  "kit/lang/hi.js": {
-   "modul": "cekirdek",
-   "ozet": "6ea073f11b595dca"
-  },
-  "kit/lang/hr.js": {
-   "modul": "cekirdek",
-   "ozet": "553da76c4dd5aba5"
-  },
-  "kit/lang/hu.js": {
-   "modul": "cekirdek",
-   "ozet": "09e11cfb0ebae8f9"
-  },
-  "kit/lang/hy.js": {
-   "modul": "cekirdek",
-   "ozet": "15cde2f67dfdc3e6"
-  },
-  "kit/lang/id.js": {
-   "modul": "cekirdek",
-   "ozet": "77a520900b1a47f0"
-  },
-  "kit/lang/is.js": {
-   "modul": "cekirdek",
-   "ozet": "88d3231809dd2bd7"
-  },
-  "kit/lang/it.js": {
-   "modul": "cekirdek",
-   "ozet": "900a1c25a8c3c9d3"
-  },
-  "kit/lang/ja.js": {
-   "modul": "cekirdek",
-   "ozet": "9550836a378b1f27"
-  },
-  "kit/lang/ka.js": {
-   "modul": "cekirdek",
-   "ozet": "6d9e98b6dba7bef8"
-  },
-  "kit/lang/kk.js": {
-   "modul": "cekirdek",
-   "ozet": "8374d20f9ae36480"
-  },
-  "kit/lang/ko.js": {
-   "modul": "cekirdek",
-   "ozet": "520bc5ebb2edf77f"
-  },
-  "kit/lang/lt.js": {
-   "modul": "cekirdek",
-   "ozet": "2c7dbae6a2fec215"
-  },
-  "kit/lang/lv.js": {
-   "modul": "cekirdek",
-   "ozet": "311d2c631207b6a8"
-  },
-  "kit/lang/mk.js": {
-   "modul": "cekirdek",
-   "ozet": "ab85a60e256c1418"
-  },
-  "kit/lang/ms.js": {
-   "modul": "cekirdek",
-   "ozet": "8bfc4019efdcb757"
-  },
-  "kit/lang/nl.js": {
-   "modul": "cekirdek",
-   "ozet": "30a91754f5b906d0"
-  },
-  "kit/lang/no.js": {
-   "modul": "cekirdek",
-   "ozet": "dad9576881b6a86f"
-  },
-  "kit/lang/pl.js": {
-   "modul": "cekirdek",
-   "ozet": "b7355b918e06a463"
-  },
-  "kit/lang/pt.js": {
-   "modul": "cekirdek",
-   "ozet": "7ed98e61b75b802a"
-  },
-  "kit/lang/ro.js": {
-   "modul": "cekirdek",
-   "ozet": "df1764dfce08fc77"
-  },
-  "kit/lang/ru.js": {
-   "modul": "cekirdek",
-   "ozet": "d58b2e10578f83db"
-  },
-  "kit/lang/sl.js": {
-   "modul": "cekirdek",
-   "ozet": "b68a4cd132367d0f"
-  },
-  "kit/lang/sq.js": {
-   "modul": "cekirdek",
-   "ozet": "4d051b6b001b69ed"
-  },
-  "kit/lang/sr.js": {
-   "modul": "cekirdek",
-   "ozet": "2c372606431931f8"
-  },
-  "kit/lang/sv.js": {
-   "modul": "cekirdek",
-   "ozet": "5715f269b49e3318"
-  },
-  "kit/lang/ta.js": {
-   "modul": "cekirdek",
-   "ozet": "e52bf3c4559f296a"
-  },
-  "kit/lang/uk.js": {
-   "modul": "cekirdek",
-   "ozet": "94bf6a23f9706885"
-  },
-  "kit/lang/uz.js": {
-   "modul": "cekirdek",
-   "ozet": "b4e413d0cead6359"
-  },
-  "kit/lang/zh.js": {
-   "modul": "cekirdek",
-   "ozet": "941ee2d0320583ec"
   },
   "kit/fonts/figtree-latin-400-normal.woff2": {
    "modul": "cekirdek",
@@ -308,7 +120,7 @@
   },
   "game/ortak-duzen.css": {
    "modul": "duzen",
-   "ozet": "fa1cd199f043e1c6"
+   "ozet": "b1c965ec4e0673a4"
   },
   "game/masa-duzen.js": {
    "modul": "duzen",
@@ -468,5 +280,5 @@
   }
  },
  "bekleyen": {},
- "gonderim": "3586a31"
+ "gonderim": "2663937"
 }

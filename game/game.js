@@ -25,8 +25,18 @@
     yosun: { name: tx('Araukarya'), desc: tx('Orman yeşili, reçine çizgiler.'), price: 80, vars: { '--kb': '#3f5a3a', '--kd': '#2e4529', '--kl': '#e6d7a8' } }
   };
   TK.forEach(x => { SETS['tk_' + x.id] = { name: x.ad[dil()].replace(/ takımı| set/, '') + ' · ' + tx('tahta'), desc: x.not[dil()], price: 90, doku: img(MasaTakim.yol(x).doku), vars: { '--kb': '#555', '--kd': '#444', '--kl': TKL[x.id] || '#f2e6cf' } }; });
+  // Tam görselli tahtalar (ChatGPT üretimi, oyunlar/komikan-3b-tahta-istemleri.md): görsel tahtanın kendisidir, çerçevesiyle birlikte. Çizgiler oyunda üstüne çizilir.
+  // Seriler mağazada kendi raflarında satılır (pk: genel listede yalnız alınınca görünür). Mevsimlik tahtalar yalnız 15 Kasım – 15 Ocak arası satışta.
+  const SERI = [['sehir', tx('Şehir gecesi'), 90], ['guncel', tx('Güncel'), 90], ['tarihi', tx('Tarihî'), 120], ['mevsim', tx('Yılbaşı'), 90]];
+  const KB = [['bulvar', 'Gün batımı bulvarı', 'sehir', '#fff1d6'], ['lowrider', 'Lowrider', 'sehir', '#f6e7b0'], ['neon', 'Neon gece', 'sehir', '#7df9ff'], ['grafiti', 'Sokak sanatı', 'sehir', '#ffffff'],
+    ['kumarhane', 'Kumarhane masası', 'sehir', '#f2d27a'], ['iskele', 'Sahil iskelesi', 'sehir', '#3a2416'], ['krom', 'Y2K krom', 'guncel', '#2a2f3a'], ['siber', 'Siberpunk', 'guncel', '#ff4fd8'],
+    ['zen', 'Japon bahçesi', 'guncel', '#4a3a2a'], ['kapadokya', 'Kapadokya balonları', 'guncel', '#5a2e14'], ['inka', 'İnka altını', 'tarihi', '#3a2408'], ['mapuche', 'Mapuche gümüşü', 'tarihi', '#f2efe8'],
+    ['nazca', 'Nazca çölü', 'tarihi', '#5a2d12'], ['aztek', 'Aztek güneş taşı', 'tarihi', '#e9dcc0'], ['misir', 'Mısır', 'tarihi', '#1d2a5a'], ['roma', 'Roma mozaiği', 'tarihi', '#4a2a1a'],
+    ['osmanli', 'Osmanlı sedef kakma', 'tarihi', '#f0e6cc'], ['viking', 'Viking', 'tarihi', '#e8dcc0'], ['yilbasi', 'Yılbaşı gecesi', 'mevsim', '#f6e7b0'], ['kar', 'Karlı orman', 'mevsim', '#2a3a5a']];
+  const mevsim = () => { const d = new Date(), m = d.getMonth() + 1, g = d.getDate(); return (m === 11 && g >= 15) || m === 12 || (m === 1 && g <= 15); };
+  KB.forEach(([id, ad, seri, kl]) => { const S0 = SERI.find(x => x[0] === seri); SETS['kb_' + id] = { name: tx(ad), desc: S0[1], seri, price: S0[2], tam: true, pk: true, doku: img('game/img/tahta/kmk_tahta_' + id + '.webp'), vars: { '--kb': '#555', '--kd': '#444', '--kl': kl } }; });
   const setOf = () => SETS[E.p.set] || SETS.toprak;
-  const swSet = id => { const st = SETS[id]; return st && st.doku ? '<i class="sw" style="background:#333 url(&quot;' + st.doku + '&quot;) center/cover"></i>' : '<i class="sw" style="background:linear-gradient(135deg,' + st.vars['--kb'] + ' 60%,' + st.vars['--kd'] + ' 60%)"></i>'; };
+  const swSet = id => { const st = SETS[id]; return st && st.doku ? '<i class="sw' + (st.tam ? ' swt' : '') + '" style="background:#333 url(&quot;' + st.doku + '&quot;) ' + (st.tam ? 'center/100% 100%' : 'center/cover') + '"></i>' : '<i class="sw" style="background:linear-gradient(135deg,' + st.vars['--kb'] + ' 60%,' + st.vars['--kd'] + ' 60%)"></i>'; };
 
   // ---------- Taş takımları: köpekler (açık taş) ve puma (koyu taş, üstünde puma benekleri) ----------
   const SR = [['iznik_fildisi', 'safir_lacivert', 'İznik fildişi ve safir'], ['buz_porselen', 'obsidyen_bakir', 'Buz porseleni ve obsidyen'], ['opal_bahce', 'deniz_camgobegi', 'Opal bahçe ve deniz camgöbeği'],
@@ -60,13 +70,17 @@
     if (window.MasaDuzen) MasaDuzen.seviye(G);
     const s = G.st, st = setOf(), t = tasOn(), mine = S.myTurn() && !ui.busy && !G.dersOk && !(G.puz && G.done);
     svg.textContent = '';
-    if (st.doku) { const d = el('defs', {}, svg), p = el('pattern', { id: 'kdoku', patternUnits: 'userSpaceOnUse', width: 480, height: 660 }, d); el('image', { href: st.doku, x: 0, y: 0, width: 480, height: 660, preserveAspectRatio: 'xMidYMid slice' }, p); }
-    const fill = st.doku ? 'url(#kdoku)' : 'var(--kb)';
+    if (st.doku && !st.tam) { const d = el('defs', {}, svg), p = el('pattern', { id: 'kdoku', patternUnits: 'userSpaceOnUse', width: 480, height: 660 }, d); el('image', { href: st.doku, x: 0, y: 0, width: 480, height: 660, preserveAspectRatio: 'xMidYMid slice' }, p); }
+    const fill = st.doku && !st.tam ? 'url(#kdoku)' : 'var(--kb)';
     el('rect', { x: 10, y: 10, width: 460, height: 640, rx: 30, class: 'kplate-sh' }, svg);
-    el('rect', { x: 8, y: 6, width: 464, height: 640, rx: 30, fill, class: 'kplate' }, svg);
+    if (st.tam) {   // tam görsel: çerçevesiyle tahtanın kendisi; levhaya gerilir, köşeleri yuvarlanır
+      const d = el('defs', {}, svg), c = el('clipPath', { id: 'kclip' }, d); el('rect', { x: 8, y: 6, width: 464, height: 640, rx: 30 }, c);
+      el('image', { href: st.doku, x: 8, y: 6, width: 464, height: 640, preserveAspectRatio: 'none', 'clip-path': 'url(#kclip)' }, svg);
+    } else el('rect', { x: 8, y: 6, width: 464, height: 640, rx: 30, fill, class: 'kplate' }, svg);
     el('path', { d: 'M' + X(2) + ' ' + Y(0) + 'L' + X(0) + ' ' + Y(-2) + 'H' + X(4) + 'Z', class: 'kden', fill: st.doku ? 'rgba(0,0,0,.18)' : 'var(--kd)' }, svg);
-    el('path', { d: 'M' + X(0) + ' ' + Y(0) + 'H' + X(4) + 'V' + Y(4) + 'H' + X(0) + 'Z', class: 'kline kframe' }, svg);
-    R.EDGES.forEach(([a, b]) => el('line', { x1: X(P[a].c), y1: Y(P[a].r), x2: X(P[b].c), y2: Y(P[b].r), class: 'kline' }, svg));
+    const lines = cls => { el('path', { d: 'M' + X(0) + ' ' + Y(0) + 'H' + X(4) + 'V' + Y(4) + 'H' + X(0) + 'Z', class: cls + ' kframe' }, svg); R.EDGES.forEach(([a, b]) => el('line', { x1: X(P[a].c), y1: Y(P[a].r), x2: X(P[b].c), y2: Y(P[b].r), class: cls }, svg)); };
+    if (st.doku) lines('khalo');   // görselli tahtada çizgi, desenin üstünde okunsun diye ince bir gölge üstüne çizilir
+    lines('kline');
     P.forEach(p => el('circle', { cx: X(p.c), cy: Y(p.r), r: 6, class: 'kdot' }, svg));
     if (G.last && G.last.f != null) { const a = P[G.last.f], b = P[G.last.t]; el('line', { x1: X(a.c), y1: Y(a.r), x2: X(b.c), y2: Y(b.r), class: 'ktrail' }, svg); }
     // ders ipuçları
@@ -194,6 +208,15 @@
     return '<div class="fld"><span>' + (only === 'sera' ? tx('Seramik taşlar') : tx('Taşlar: köpekler ve puma')) + ' <small class="cnt">' + ids.filter(tasOwns).length + ' / ' + ids.length + '</small></span><div class="shop grid">'
       + ids.map(id => '<div class="it">' + tasPrev(id) + '<div class="tx"><b>' + esc(TAS[id].name) + '</b><small>' + esc(TAS[id].desc) + '</small></div>' + useBtn(T.on === id, 'kmk-tas', id, TAS[id].price, tasOwns(id)) + '</div>').join('') + '</div></div>';
   }
+  function seriRaf(only) {
+    return SERI.filter(x => !only || x[0] === only).map(([seri, ad]) => {
+      const ids = Object.keys(SETS).filter(id => SETS[id].seri === seri && (seri !== 'mevsim' || mevsim() || E.owns(id)));
+      if (!ids.length) return '';
+      return '<div class="fld"><span>' + ad + ' <small class="cnt">' + ids.filter(id => E.owns(id)).length + ' / ' + ids.length + '</small></span><div class="shop grid">' + ids.map(id => '<div class="it">' + swSet(id) + '<div class="tx"><b>' + esc(SETS[id].name) + '</b></div>'
+        + (E.p.set === id ? '<button class="btn sm" type="button" disabled>' + tx('Kullanılıyor') + '</button>' : '<button class="btn sm' + (E.owns(id) ? ' pri' : '') + '" data-act="set" data-val="' + id + '" type="button">' + (E.owns(id) ? tx('Kullan') : tx('Al') + ' <span class="cost"><i class="inci"></i> ' + E.ip(SETS[id].price) + '</span>') + '</button>') + '</div>').join('') + '</div>'
+        + (seri === 'mevsim' ? '<p class="note">' + tx('Yılbaşı tahtaları 15 Kasım – 15 Ocak arası satışta; alınan tahta her zaman senin.') + '</p>' : '') + '</div>';
+    }).join('');
+  }
   const takimRaf = ayar => { const h = window.MasaTakim ? MasaTakim.raf(ayar).replace(/game\/img\/[a-z0-9_\/]+\.webp/g, img) : ''; return h ? '<div class="fld"><span>' + tx('Takımlar: tahta ve taşlar aynı temadan') + '</span>' + h + '<p class="note">' + MasaTakim.alt() + ' ' + tx('İki parçayı birlikte alınca indirim uygulanır; sende olan parçanın parası yeniden alınmaz.') + '</p></div>' : ''; };
   const refresh = () => { const k = Kit.dlg && Kit.dlg.kind; if (S.G) S.render(); if (k === 'sahip' && S.showOwned) S.showOwned(); else if (k === 'carsi') S.showShop(); };
   Kit.on('kmk-tas', b => {
@@ -251,8 +274,8 @@
     profileExtra: () => (Kit.ek ? Kit.ek.profil() : ''),
     newTop, puzzle: puzzleG, introArt,
     shopCat: cat => {
-      if (cat === 'one') return takimRaf({ eksik: true, en: 2 }) + tasRaf(false, 'sera');
-      if (cat === 'tahta') return takimRaf();
+      if (cat === 'one') return (mevsim() ? seriRaf('mevsim') : '') + takimRaf({ eksik: true, en: 2 }) + tasRaf(false, 'sera');
+      if (cat === 'tahta') return seriRaf() + takimRaf();
       if (cat === 'tas') return tasRaf();
       if (cat === 'inci') return (S.bedavaInci ? S.bedavaInci() : '') + (Kit.ek ? Kit.ek.raf() : '');
       return '';

@@ -44,7 +44,11 @@
     // Birden çok süre (1, 6, 12 ay) tek üyeliktir: biri sürüyorsa üyelik uzatılır, hiçbiri sürmüyorsa düşürülür.
     const syncSubs = () => { const subs = list.filter(p => p.sub), on = subs.find(p => store.owned(cfg.products[p.id])); if (on) Kit.eco.grant(on); else if (subs.length && Kit.eco.revoke) Kit.eco.revoke(subs[0]); };
     store.when().receiptsReady(syncSubs).receiptUpdated(syncSubs);
-    store.initialize([plat]).then(() => log('mağaza hazır'));
+    // Satıştaki ürünler (çekirdek 2, 6 Aralık 2026; App Store 2.1): mağazadan teklifi gelmeyen ürün (App Store Connect / Play Console'da
+    // açılmamış ya da onaylanmamış) satıştan kalkar; düğmesi ve satırı gizlenir. Eşlemesi olmayan çekirdek ürünü de satılmaz.
+    const durum = () => { Kit.eco.cfg.products.forEach(p => { const sid = cfg.products && cfg.products[p.id], sp = sid && store.get(sid, plat); p.satista = !!(sp && sp.getOffer && sp.getOffer()); }); window.KIT_BILLING.hazir = true; satisGizle(); };
+    store.initialize([plat]).then(() => { log('mağaza hazır'); durum(); });
+    store.when().productUpdated(() => { if (window.KIT_BILLING.hazir) durum(); });
   }
   window.KIT_BILLING = {
     purchase(pr) {
@@ -55,11 +59,24 @@
         Promise.resolve(offer.order()).then(e => { if (e && e.isError) { delete pending[sid]; done(false); } }, () => { delete pending[sid]; done(false); });
       });
     },
+    hazir: false,
     restore() {
       if (!store) return Promise.resolve([]);
       return Promise.resolve(store.restorePurchases()).then(() => Object.keys(cfg.products || {}).filter(k => store.owned(cfg.products[k])));
     }
   };
+
+  // Satışta olmayan ürünün düğmesi her ekranda gizlenir: satırdaki bütün ürün düğmeleri satış dışıysa satır da gizlenir.
+  const URUN = '[data-act="urun"],[data-act="vip-uye"],[data-act="eksik-al"]';
+  function satisGizle() {
+    if (!window.KIT_BILLING || !window.KIT_BILLING.hazir || typeof Kit === 'undefined') return;
+    const P = Kit.eco.cfg.products, yok = b => { const p = P[+b.dataset.val]; return !!p && p.satista === false; };
+    document.querySelectorAll(URUN).forEach(b => {
+      if (!yok(b)) return; b.hidden = true;
+      const row = b.closest('.it'); if (row && [...row.querySelectorAll(URUN)].every(yok)) row.hidden = true;
+    });
+  }
+  new MutationObserver(satisGizle).observe(document.documentElement, { childList: true, subtree: true });
 
   // ---------- Reklam ve izinler ----------
   let adsOk = false, bannerOn = false;

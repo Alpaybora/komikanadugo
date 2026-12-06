@@ -22,6 +22,10 @@
 
   // ---------- 1) Ölçüm ----------
   const LOG = 'olcum', SAY = 'olcsay';
+  // Taşıyıcı: verinin cihaz dışına gidebileceği bir yol (KIT_OLC ya da Firebase eklentisi). Yoksa hiçbir şey gönderilmez;
+  // bu durumda oyuncuya rıza sorulmaz ve Profil'de ayar görünmez (çekirdek 2, 6 Aralık 2026: App Store gizlilik etiketi "Veri toplanmıyor" ile tutarlı).
+  const tasiyici = () => typeof window.KIT_OLC === 'function' || !!(native && (P.FirebaseAnalytics || P.FirebaseCrashlytics));
+  Kit.olcTasiyici = tasiyici;
   const RIZA = !(window.GAMECFG && window.GAMECFG.OLCUM_RIZA === false), acik = () => (RIZA ? Kit.settings.olc === true : Kit.settings.olc !== false);
   function olc(ad, veri) {
     try {
@@ -145,7 +149,7 @@
   };
   Kit.on('hatirlat-deg', () => hatirlatAyar(Kit.settings.hatirlat !== true).then(() => { if (Kit.dlg.kind === 'profil' && Kit.shell) Kit.shell.showProfile(); }));
   // Ölçüm gönderme ayarı (Profil)
-  Kit.olc.html = () => '<div class="fld"><span id="olcL">' + tx('Kullanım verisi gönder') + '</span><div class="seg" role="group" aria-labelledby="olcL"><button type="button" data-act="olc-deg" aria-pressed="' + acik() + '">' + (acik() ? tx('Açık') : tx('Kapalı')) + '</button></div></div><p class="note">' + tx('Oyunu geliştirmek için hangi ekranların açıldığını ve maçların nasıl bittiğini adsız olarak sayarız. Kişisel bilgi gönderilmez.') + '</p>';
+  Kit.olc.html = () => !tasiyici() ? '' : '<div class="fld"><span id="olcL">' + tx('Kullanım verisi gönder') + '</span><div class="seg" role="group" aria-labelledby="olcL"><button type="button" data-act="olc-deg" aria-pressed="' + acik() + '">' + (acik() ? tx('Açık') : tx('Kapalı')) + '</button></div></div><p class="note">' + tx('Oyunu geliştirmek için hangi ekranların açıldığını ve maçların nasıl bittiğini adsız olarak sayarız. Kişisel bilgi gönderilmez.') + '</p>';
   Kit.on('olc-deg', () => { Kit.settings.olc = !acik(); Kit.saveSettings(); Kit.olc.izin(); if (Kit.settings.olc) olc('olcum_izni', { acik: 1 }); if (Kit.dlg.kind === 'profil' && Kit.shell) Kit.shell.showProfile(); });
   // Rıza sorusu: ikinci oturumdan itibaren, açık bir pencere ya da süren bir maç yokken bir kez. Cevap verilene kadar (en çok 3 deneme) sorulur.
   const OTURUM = 'oturumN', on = Kit.store.get(OTURUM, 0) + 1; Kit.store.set(OTURUM, on);
@@ -157,7 +161,7 @@
       + '<div class="foot"><button class="btn" data-act="olc-riza" data-val="0" type="button">' + tx('Hayır') + '</button><button class="btn pri" data-act="olc-riza" data-val="1" type="button" data-focus>' + tx('Gönder') + '</button></div>', 'olcriza', { sticky: true });
   }
   Kit.on('olc-riza', b => { Kit.settings.olc = b.dataset.val === '1'; Kit.saveSettings(); Kit.olc.izin(); if (Kit.settings.olc) olc('olcum_izni', { acik: 1, oturum: on }); Kit.closeDlg(); });
-  if (RIZA && on >= 2) setTimeout(() => rizaSor(1), 6000);
+  if (RIZA && on >= 2 && tasiyici()) setTimeout(() => rizaSor(1), 6000);
 
   // Açılışta ve uygulamaya dönünce bildirim yeniden kurulur (hediye alındıysa yarına kayar).
   hatirlatKur();

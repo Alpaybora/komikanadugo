@@ -22,11 +22,25 @@
   // UYARI: buradaki denetim cihazdadır ve kandırılabilir. Yayında sunucu, mesajı ya da aramayı aktarmadan önce aboneliği mağaza makbuzundan doğrulamalıdır.
   const isSub = () => { const s = rec().sub; return !!s && s.until > Kit.now(); };
   const subLeft = () => Math.max(0, Math.ceil((rec().sub.until - Kit.now()) / 864e5));
-  const subDesc = tx('VIP Salon: VIP masaları, günlük VIP hediyesi, reklamsız oyun, %20 inci indirimi, VIP görünüm; arkadaşlarınla yazılı sohbet ve sesli görüşme. Süre sonunda yenilenir, istediğin zaman iptal edilir.');
+  // Üyelik açıklaması yalnız bu kurulumda gerçekten çalışan faydaları yazar (App Store 2.3.1 ve 3.1.2, 6 Aralık 2026):
+  // sohbet ve sesli görüşme yalnız sunucu bağlıyken (GAMECFG.SERVER), "reklamsız oyun" yalnız oyunda reklam varken.
+  const sosyal = () => !!(Kit.net && Kit.net.enabled);
+  X.sosyal = sosyal;
+  const subDesc = () => (sosyal() && Kit.reklamVar() ? tx('VIP Salon: VIP masaları, günlük VIP hediyesi, reklamsız oyun, %20 inci indirimi, VIP görünüm; arkadaşlarınla yazılı sohbet ve sesli görüşme. Süre sonunda yenilenir, istediğin zaman iptal edilir.')
+    : tx('VIP Salon: VIP masaları, günlük VIP hediyesi, %20 inci indirimi, VIP görünüm') + (Kit.reklamVar() ? tx(', reklamsız oyun') : '') + (sosyal() ? tx('; arkadaşlarınla yazılı sohbet ve sesli görüşme') : '') + '. ' + tx('Süre sonunda yenilenir, istediğin zaman iptal edilir.'));
   const SUBS = [
-    { id: 'kulup', sub: true, days: 30, name: tx('Kulüp üyeliği · 1 ay'), desc: subDesc, price: tx('{0} / ay', '₺49,99'), owned: isSub },
-    { id: 'kulup6', sub: true, days: 180, name: tx('Kulüp üyeliği · 6 ay'), desc: subDesc, price: tx('{0} / 6 ay', '₺249,99'), owned: isSub },
-    { id: 'kulup12', sub: true, days: 365, name: tx('Kulüp üyeliği · 12 ay'), desc: subDesc, price: tx('{0} / yıl', '₺449,99'), owned: isSub }];
+    { id: 'kulup', sub: true, days: 30, name: tx('Kulüp üyeliği · 1 ay'), get desc() { return subDesc(); }, price: tx('{0} / ay', '₺49,99'), owned: isSub },
+    { id: 'kulup6', sub: true, days: 180, name: tx('Kulüp üyeliği · 6 ay'), get desc() { return subDesc(); }, price: tx('{0} / 6 ay', '₺249,99'), owned: isSub },
+    { id: 'kulup12', sub: true, days: 365, name: tx('Kulüp üyeliği · 12 ay'), get desc() { return subDesc(); }, price: tx('{0} / yıl', '₺449,99'), owned: isSub }];
+  // Abonelik bilgisi ve yasal bağlantılar (App Store 3.1.2, 6 Aralık 2026): satın alma düğmesinin yanında otomatik yenileme, iptal yolu,
+  // Gizlilik politikası ve Kullanım koşulları. Adresler GAMECFG.YASAL = { gizlilik: 'https://…', kosullar: 'https://…' }; koşul adresi yoksa Apple'ın standart sözleşmesi.
+  const EULA = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+  X.yasalUrl = k => { const Y = Kit.cfg.YASAL || {}; return k === 'gizlilik' ? (Y.gizlilik || '') : (Y.kosullar || EULA); };
+  X.yasalBag = () => [['gizlilik', tx('Gizlilik politikası')], ['kosullar', tx('Kullanım koşulları')]].filter(x => X.yasalUrl(x[0]))
+    .map(x => '<button class="lnk" data-act="yasal" data-val="' + x[0] + '" type="button">' + x[1] + '</button>').join(' · ');
+  X.yasal = () => '<p class="note yasal">' + tx('Kulüp üyeliği otomatik yenilenen bir aboneliktir: seçtiğin süre bitince aynı süre ve fiyatla yenilenir. Süre bitmeden en az 24 saat önce iptal etmezsen ücret mağaza hesabından alınır. Aboneliğini App Store ya da Google Play hesap ayarlarından yönetir ve iptal edersin.')
+    + '<br>' + X.yasalBag() + '</p>';
+  Kit.on('yasal', b => { const u = X.yasalUrl(b.dataset.val); if (!u) return; const B = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Browser; if (B && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) B.open({ url: u }); else window.open(u, '_blank', 'noopener'); });
   E.revoke = function (prod) { if (prod.sub && rec().sub) { rec().sub = null; E.save(); } };   // abonelik bittiğinde mağaza köprüsü çağırır
   X.uye = isSub;
   X.kalan = () => (isSub() ? subLeft() : 0);
@@ -168,17 +182,17 @@
   function showFriends(msg) {
     FR_MAX = frMax(); const F = friends(), sub = isSub(), nx = frNext();
     const rows = F.map((f, i) => '<div class="it fr"><i class="frav">' + esc(f.name.slice(0, 1).toUpperCase()) + '</i><div class="tx"><b>' + esc(f.name) + '</b><small>' + fmtCode(f.code) + (blocked(f.code) ? ' · ' + tx('engelli') : unread(f.code) ? ' · ' + tx('{0} yeni mesaj', unread(f.code)) : '') + '</small></div>'
-      + '<span class="frb"><button class="btn sm gift" data-act="hd-sec" data-val="' + i + '" type="button">' + tx('Hediye') + '</button><button class="btn sm" data-act="ark-sohbet" data-val="' + i + '" type="button">' + tx('Sohbet') + '</button><button class="btn sm" data-act="ark-ara" data-val="' + i + '" type="button">' + tx('Ara') + '</button><button class="btn sm" data-act="ark-sil" data-val="' + i + '" type="button">' + tx('Sil') + '</button></span></div>').join('');
+      + '<span class="frb"><button class="btn sm gift" data-act="hd-sec" data-val="' + i + '" type="button">' + tx('Hediye') + '</button>' + (netOn() ? '<button class="btn sm" data-act="ark-sohbet" data-val="' + i + '" type="button">' + tx('Sohbet') + '</button><button class="btn sm" data-act="ark-ara" data-val="' + i + '" type="button">' + tx('Ara') + '</button>' : '') + '<button class="btn sm" data-act="ark-sil" data-val="' + i + '" type="button">' + tx('Sil') + '</button></span></div>').join('');
     if (netOn() && sub) online();   // üye, listeyi açınca mesaj ve arama alabilsin
     Kit.openDlg('<h2 id="dlgT">' + tx('Arkadaşlar') + '</h2>' + (msg ? '<p class="warn">' + msg + '</p>' : '')
       + '<div class="fld"><span>' + tx('Senin arkadaş kodun') + '</span><p class="roomcode">' + fmtCode(myCode()) + '</p><button class="btn" data-act="ark-kod" type="button">' + tx('Kodumu paylaş') + '</button></div>'
       + '<div class="fld"><span>' + tx('Listen ({0}/{1})', F.length, FR_MAX) + (nx ? ' · ' + tx('{0}. seviyede {1} kişiye çıkar', nx[0], nx[1]) : '') + '</span><div class="shop">' + (rows || '<p class="note">' + tx('Henüz arkadaş eklemedin. Arkadaşının kodunu aşağıya yaz.') + '</p>') + '</div></div>'
       + '<div class="fld"><label for="frName">' + tx('Arkadaşının adı') + '</label><input id="frName" class="sel" maxlength="16" autocomplete="off"></div>'
       + '<div class="fld"><label for="frCode">' + tx('Arkadaşının kodu') + '</label><div class="netrow"><input id="frCode" class="sel" maxlength="9" autocapitalize="characters" autocomplete="off"><button class="btn" data-act="ark-ekle" type="button">' + tx('Ekle') + '</button></div></div>'
-      + '<p class="note">' + (sub ? tx('Kulüp üyesisin: arkadaşlarınla yazışabilir ve sesli görüşebilirsin.') : tx('Yazılı sohbet ve sesli görüşme Kulüp üyelerine açıktır.')) + ' '
-      + (netOn() ? '' : tx('Liste bu cihazda saklanır. Mesajların ve aramaların karşıya ulaşması için sunucu bağlantısı gerekir; bu prototipte sunucu bağlı değil.')) + '</p>'
+      + '<p class="note">' + (netOn() ? (sub ? tx('Kulüp üyesisin: arkadaşlarınla yazışabilir ve sesli görüşebilirsin.') : tx('Yazılı sohbet ve sesli görüşme Kulüp üyelerine açıktır.'))
+        : tx('Liste bu cihazda saklanır. Arkadaşına hediye kodu gönderebilirsin.')) + '</p>'
       + '<div class="fld"><span>' + tx('Hediye kodu') + '</span><div class="netrow"><input id="hdKod" class="sel" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="HD-…"><button class="btn" data-act="hd-kullan" type="button">' + tx('Kullan') + '</button></div><p class="note">' + tx('Arkadaşının sana gönderdiği hediye kodunu buraya yaz.') + '</p></div>'
-      + '<div class="foot">' + (sub ? '' : '<button class="btn" data-act="carsi" type="button">' + tx('Üyeliğe bak') + '</button>') + '<button class="btn pri" data-act="kapat" type="button" data-focus>' + tx('Kapat') + '</button></div>', 'arkadas', { back: sh().showProfile });
+      + '<div class="foot">' + (sub || !netOn() ? '' : '<button class="btn" data-act="carsi" type="button">' + tx('Üyeliğe bak') + '</button>') + '<button class="btn pri" data-act="kapat" type="button" data-focus>' + tx('Kapat') + '</button></div>', 'arkadas', { back: sh().showProfile });
   }
   Kit.on('arkadas', () => showFriends());
   Kit.on('ark-kod', () => Kit.share(inviteText()));
@@ -397,7 +411,7 @@
       h += '<div class="fld"><span>' + tx('Takım adı') + '</span><p class="roomcode">' + esc(T.name) + '</p><button class="btn" data-act="tk-davet" type="button">' + tx('Davet kodunu paylaş') + '</button></div>'
         + '<div class="fld"><span>' + tx('Üyeler ({0}/{1})', T.members.length, TK_MAX) + '</span><div class="shop">' + mem + '</div></div>'
         + (can.length && T.members.length < TK_MAX ? '<div class="fld"><label for="tkEkle">' + tx('Arkadaşını takıma ekle') + '</label><div class="netrow"><select id="tkEkle" class="sel">' + can.map(f => '<option value="' + f.code + '">' + esc(f.name) + '</option>').join('') + '</select><button class="btn" data-act="tk-ekle" type="button">' + tx('Ekle') + '</button></div></div>' : '')
-        + '<p class="note">' + tx('Takım bu cihazda tutulur. Üyelerin listesi ve takım adı, sunucu bağlanınca herkeste aynı görünür; bu prototipte sunucu bağlı değil.') + '</p>'
+        + '<p class="note">' + (netOn() ? tx('Takım bu cihazda tutulur. Üyelerin listesi ve takım adı, sunucu bağlanınca herkeste aynı görünür; bu prototipte sunucu bağlı değil.') : tx('Takım bu cihazda tutulur; üyeleri davet koduyla eklersin.')) + '</p>'
         + '<p><button class="btn" data-act="tk-ayril" type="button">' + tx('Takımdan ayrıl') + '</button></p>';
     }
     Kit.openDlg(h + '<div class="foot"><button class="btn pri" data-act="kapat" type="button" data-focus>' + tx('Kapat') + '</button></div>', 'takim', { back: sh().showProfile });
@@ -429,9 +443,10 @@
   X.profil = () => '<div class="fld"><span>' + tx('Arkadaşlar') + '</span>' + (E.p.kmax >= FR_LEVEL() ? '<button class="btn" data-act="arkadas" type="button">' + tx('Arkadaş listesi ({0})', friends().length) + '</button>'
     : '<p class="note">' + tx('Arkadaş listesi {0}. seviyede açılır.', FR_LEVEL()) + '</p>')
     + (E.p.kmax >= FR_LEVEL() ? '<button class="btn" data-act="takim" type="button">' + (team() ? tx('Takım: {0}', esc(team().name)) : tx('Takım')) + '</button>' : '')
-    + '<p class="note">' + (isSub() ? tx('Kulüp üyeliğin etkin: {0} gün kaldı.', subLeft()) : tx('Yazılı sohbet ve sesli görüşme Kulüp üyelerine açıktır.')) + '</p></div>'
+    + (isSub() ? '<p class="note">' + tx('Kulüp üyeliğin etkin: {0} gün kaldı.', subLeft()) + '</p>' : netOn() ? '<p class="note">' + tx('Yazılı sohbet ve sesli görüşme Kulüp üyelerine açıktır.') + '</p>' : '') + '</div>'
     + '<div class="fld"><span>' + tx('Görevler ve sezon') + '</span><div class="ekrow"><button class="btn" data-act="ek-gorev" type="button">' + tx('Günlük görevler') + (gorHazir() ? ' · ' + tx('{0} ödül hazır', gorHazir()) : '') + '</button>'
-    + '<button class="btn" data-act="ek-sezon" type="button">' + tx('Sezon yolu · {0} puan', sez().sp) + '</button><button class="btn" data-act="ek-zar" type="button">' + tx('Zar istatistiği') + '</button></div></div>';
+    + '<button class="btn" data-act="ek-sezon" type="button">' + tx('Sezon yolu · {0} puan', sez().sp) + '</button><button class="btn" data-act="ek-zar" type="button">' + tx('Zar istatistiği') + '</button></div></div>'
+    + (X.yasalBag() ? '<p class="note yasal">' + X.yasalBag() + '</p>' : '');   // Gizlilik politikası ve Kullanım koşulları her zaman Profil'den açılır (App Store 5.1.1(i))
   X.baglan = function () {
     if (!Kit.net) return;
     Kit.net.on('chat', onChat); Kit.net.on('rtc', onRtc); Kit.net.on('gift', onGift);

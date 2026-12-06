@@ -70,10 +70,10 @@
     tx('Günlük VIP hediyesi {0}, haftalık VIP sandığı {1}', odul(C.gun), odul(C.hafta)),
     tx('VIP masaları: ödül {0} katı, VIP puanı ve aylık VIP basamağı', xs(C.odulX)),
     (window.GAME && GAME.noDice ? tx('VIP görünüm: tahta, pul, avatar, altın çerçeve') : tx('VIP görünüm: tahta, pul, zar, avatar, altın çerçeve')),   // zarsız oyun GAME.noDice verir (İzkapan'dan)
-    tx('Reklamsız oyun'),
+    Kit.reklamVar() ? tx('Reklamsız oyun') : '',   // yalnız gerçekten çalışan fayda yazılır (App Store 2.3.1, 6 Aralık 2026)
     tx('Her seviyeli maçta {0} bedava ipucu', C.ipucu),
     tx('İnci harcamalarında %{0} indirim', C.indirim),
-    tx('Arkadaşlarınla yazılı sohbet ve sesli görüşme')];
+    X.sosyal && X.sosyal() ? tx('Arkadaşlarınla yazılı sohbet ve sesli görüşme') : ''].filter(Boolean);
   const head = sub => '<div class="vipkart"><i class="vipico">' + ICO + '</i><div><b>' + tx('VIP Salon') + '</b><small>' + sub + '</small></div></div>';
   function hediyeHTML() {
     const v = st(), g = V.gunDue(), h = V.haftaDue();
@@ -104,7 +104,8 @@
     } else {
       h += '<ul class="vipf-l">' + FAYDA().map(f => '<li>' + f + '</li>').join('') + '</ul>'
         + '<div class="fld"><span>' + tx('Kulüp üyeliği') + '</span><div class="shop">' + P.map((p, i) => p.sub ? '<div class="it"><div class="tx"><b>' + p.name + '</b></div><button class="btn sm pri" data-act="vip-uye" data-val="' + i + '" type="button">' + p.price + '</button></div>' : '').join('') + '</div>'
-        + '<p class="note">' + tx('Üyelik süre sonunda yenilenir, istediğin zaman iptal edilir. Bitince VIP görünüm temel görünüme döner; satın aldıkların sende kalır.') + '</p></div>';
+        + (X.yasal ? X.yasal() + '<p class="note">' + tx('Üyelik bitince VIP görünüm temel görünüme döner; satın aldıkların sende kalır.') + '</p>'
+          : '<p class="note">' + tx('Üyelik süre sonunda yenilenir, istediğin zaman iptal edilir. Bitince VIP görünüm temel görünüme döner; satın aldıkların sende kalır.') + '</p>') + '</div>';
     }
     h += '<div class="foot"><button class="btn" data-act="carsi" type="button">' + tx('Çarşı') + '</button><button class="btn pri" data-act="kapat" type="button" data-focus>' + tx('Kapat') + '</button></div>';
     Kit.openDlg(h, 'vip');
@@ -112,7 +113,7 @@
   V.show = show;
   // Çarşının en üstünde VIP vitrini
   V.banner = () => '<button class="vipkart vipban" data-act="vip" type="button"><i class="vipico">' + ICO + '</i><div><b>' + tx('VIP Salon') + '</b><small>'
-    + (V.on() ? (V.due() ? tx('VIP hediyen hazır') : tx('VIP masaları, VIP görünüm, %{0} indirim', C.indirim)) : tx('Kulüp üyelerine: VIP masaları, günlük hediye, reklamsız oyun')) + '</small></div><span class="vgo">›</span></button>'
+    + (V.on() ? (V.due() ? tx('VIP hediyen hazır') : tx('VIP masaları, VIP görünüm, %{0} indirim', C.indirim)) : Kit.reklamVar() ? tx('Kulüp üyelerine: VIP masaları, günlük hediye, reklamsız oyun') : tx('Kulüp üyelerine: VIP masaları, günlük hediye, VIP görünüm')) + '</small></div><span class="vgo">›</span></button>'
     + (V.on() ? '<p class="note vipin">' + tx('VIP indirimi uygulanıyor: inci fiyatları %{0} düşük yazıldı.', C.indirim) + '</p>' : '');
 
   Kit.on('vip', () => show());

@@ -314,7 +314,8 @@
     if (res.rows && res.rows.length) h += '<div class="rows">' + res.rows.map(r => '<div><span>' + r[0] + '</span><span>' + r[1] + '</span></div>').join('') + '</div>';
     if (res.extra) h += res.extra;
     if (staked) {
-      h += gain(won && w.assist ? tx('Yardımlı galibiyet: ödül yok, giriş gitti: <i class="akce"></i> −{0}. Seviye ilerlemesi için yardımsız kazanmalısın.', fmt(G.fee)) : won ? tx('Ödül: +{0} <i class="akce"></i> ve +{1} <i class="inci"></i>', fmt(w.payout || 0), w.winInci || 0) : tie ? tx('Giriş geri verildi: <i class="akce"></i> {0}', fmt(G.fee)) : tx('Giriş gitti: <i class="akce"></i> −{0}', fmt(G.fee)));
+      h += gain(won && w.assist ? tx('Yardımlı galibiyet: ödül yok, giriş gitti: <i class="akce"></i> −{0}. Seviye ilerlemesi için yardımsız kazanmalısın.', fmt(G.fee)) : won ? (w.winInci ? tx('Ödül: +{0} <i class="akce"></i> ve +{1} <i class="inci"></i>', fmt(w.payout || 0), w.winInci) : tx('Ödül: +{0} <i class="akce"></i>', fmt(w.payout || 0))) : tie ? tx('Giriş geri verildi: <i class="akce"></i> {0}', fmt(G.fee)) : tx('Giriş gitti: <i class="akce"></i> −{0}', fmt(G.fee)));
+      if (won && !w.assist && w.wiCap) h += cheer(w.winInci ? tx('Bugünkü galibiyet incisi: {0}/{1}.', w.wiN, w.wiCap) : tx('Bugünkü galibiyet incisini aldın ({0}/{0}); yarın yine. Bedava inci: reklam ve Oyun Ağı.', w.wiCap));
       if (w.vip) h += gain(tx('VIP masası: ödül {0} katı · +{1} VIP puanı', String(Kit.vip.cfg.odulX).replace('.', tx(',')), w.vip));
       if (w.streakBonus) h += gain(tx('Seri bonusu ({0} galibiyet üst üste): +{1} <i class="akce"></i>', w.streakN, fmt(w.streakBonus)));
       if (won && w.streakN) h += cheer(tx('{0}Bir sonrakini de kazanırsan seri bonusu +%{1}.', w.streakN > 1 ? tx('{0} galibiyetlik seridesin.', w.streakN) + ' ' : '', Math.min(E.cfg.streak.max, E.cfg.streak.step * w.streakN)));
@@ -379,6 +380,7 @@
   // Oyun Ağı önce (kullanıcı, 29 Kasım 2026): inci yetmeyince ilk yol başka oyunlarımızı kurmak; ödülü alınmamış oyun yoksa günün büyük görevi.
   function agKart() {
     const AG = window.AlpayboraNetwork, f = AG && AG.firsat ? AG.firsat() : null; if (!f || Kit.cfg.NO_AG) return '';
+    if (f.odul === false) return '';   // çapraz ödül kapalı (Apple 3.2.2(vi), 6 Aralık 2026): inci penceresinde kardeş oyun önerilmez
     const ne = f.kalan ? tx('Oyunlarımızı kur: oyun başına +{0} <i class="inci"></i>', f.kesif) : !f.buyukTamam ? tx('Bugün başka bir oyunumuzda maç bitir: +{0} <i class="inci"></i>', f.oyna) : '';
     if (!ne) return '';
     return '<div class="shop eksik"><div class="it sec"><i class="inci big"></i><div class="tx"><b>' + ne + '</b><small>' + (f.kalan ? tx('{0} oyunumuz seni bekliyor. Bedava, satın alma gerekmez.', f.kalan) : tx('Alpaybora oyunları arasında geçiş yap, ödülü burada al.')) + '</small></div>'
@@ -387,6 +389,10 @@
   // Öne çıkan ve Keşfet'in en üstünde Oyun Ağı vitrini (kullanıcı, 29 Kasım 2026: "diğer oyunları oyna ve inci kazan diyelim"; aynı gün "kardeş oyunları oyna" oldu; öne çıkanlar ve keşfette en üstte gözüksün").
   function agVitrin(cat) {
     const AG = window.AlpayboraNetwork, f = AG && AG.firsat ? AG.firsat() : null; if (!f || Kit.cfg.NO_AG) return '';
+    // Çapraz ödül kapalıyken (Apple 3.2.2(vi), 6 Aralık 2026) vitrin ödülsüz bir tanıtımdır: başlık, kısa açıklama, "Oyunlara bak".
+    if (f.odul === false) return '<div class="agvit" role="region" aria-label="' + tx('Kardeş oyunlarımız') + '"><div class="agv-ust"><b>' + tx('Kardeş oyunlarımız') + '</b></div>'
+      + '<p class="agv-not">' + tx('Her biri ayrı bir oyun: tavlanın başka türleri ve masa oyunları.') + '</p>'
+      + (cat === 'ag' ? '' : '<button class="btn pri agv-btn" data-act="eksik-ag" type="button">' + tx('Oyunlara bak') + '</button>') + '</div>';
     const cg = AG.caprazGorev ? AG.caprazGorev() : {}, ok = '<i class="ok">✓</i>';
     const satir = (bitti, metin) => '<li class="' + (bitti ? 'bitti' : '') + '">' + (bitti ? ok : '<i class="inci"></i>') + '<span>' + metin + '</span></li>';
     const toplam = (f.kalan * f.kesif) + (cg.tamam ? 0 : f.gunluk) + (f.buyukTamam ? 0 : f.oyna);
@@ -426,7 +432,8 @@
     }).join('');
     const prods = C.products.map((p, i) => { if (p.shelf || (p.noAds && !Kit.reklamVar())) return ''; /* p.shelf: oyunun kendi rafında satılan ürün (Gulbaha: taş setleri) */ const owned = (p.permanent && E.p.full) || (p.noAds && (E.p.noAds || E.p.full)) || !!(p.owned && p.owned()); /* p.owned: oyunun kendi kalıcı ürünleri (Gulbaha: takımlar) */ const st = !owned && p.state ? p.state() : ''; /* p.state: henüz alınamayan ürünün düğme yazısı (kumbara doluyor) */ return '<div class="it"><div class="tx"><b>' + p.name + '</b><small>' + p.desc + '</small></div><button class="btn sm' + (owned ? '' : ' pri') + '" data-act="urun" data-val="' + i + '" type="button"' + (owned || st ? ' disabled' : '') + '>' + (owned ? (p.sub ? tx('Üyesin') : tx('Sahipsin')) : st || p.price) + '</button></div>'; }).join('');
     const akceRow = '<div class="fld"><span>' + tx('Giriş ücretin yetmediğinde') + '</span><div class="shop"><div class="it"><i class="akce big"></i><div class="tx"><b>' + fmt(C.pack.akce) + ' <i class="akce"></i></b></div><button class="btn sm" data-act="akce-al" type="button">' + tx('Al') + coin('inci', C.pack.inci) + '</button></div></div></div>';
-    const magaza = '<div class="fld"><span>' + tx('Mağaza') + '</span><div class="shop">' + prods + '</div>' + (window.KIT_ADS && KIT_ADS.privacy ? '<p class="note"><button class="lnk" data-act="reklam-gizlilik" type="button">' + tx('Reklam gizlilik seçenekleri') + '</button></p>' : '') + '<p class="note">' + (window.KIT_BILLING ? '' : tx('Deneme modu: gerçek ödeme alınmaz, fiyatlar örnektir.')) + '</p></div>';
+    const yasal = C.products.some(p => p.sub) && Kit.ek && Kit.ek.yasal ? Kit.ek.yasal() : '';   // abonelik bilgisi ve yasal bağlantılar (App Store 3.1.2)
+    const magaza = '<div class="fld"><span>' + tx('Mağaza') + '</span><div class="shop">' + prods + '</div>' + yasal + (window.KIT_ADS && KIT_ADS.privacy ? '<p class="note"><button class="lnk" data-act="reklam-gizlilik" type="button">' + tx('Reklam gizlilik seçenekleri') + '</button></p>' : '') + '<p class="note">' + (window.KIT_BILLING ? '' : tx('Deneme modu: gerçek ödeme alınmaz, fiyatlar örnektir.')) + '</p></div>';
     const foot = (CFG.DEV_TOOLS ? '<div class="tst"><button class="lnk" data-act="t-inci" type="button">' + tx('Test: 20 inci ekle') + '</button></div>' : '')
       + '<div class="foot"><button class="btn" data-act="geri-yukle" type="button">' + tx('Satın alımları geri yükle') + '</button><button class="btn pri" data-act="kapat" type="button" data-focus>' + tx('Kapat') + '</button></div>';
     if (cat) {
@@ -448,7 +455,7 @@
       + '<div class="fld"><span>' + tx('Görünümler') + '</span><div class="shop">' + sets + '</div></div>'
       + (AG ? '<div class="fld"><span>' + AG.baslik() + '</span>' + AG.kesifHtml() + '</div>' : '')
       + (GAME.shopExtra ? GAME.shopExtra() : '')   // oyunun kendi rafları (Gulbaha: pul, zar, avatar)
-      + '<div class="fld"><span>' + tx('Mağaza') + '</span><div class="shop">' + prods + '</div>' + (window.KIT_ADS && KIT_ADS.privacy ? '<p class="note"><button class="lnk" data-act="reklam-gizlilik" type="button">' + tx('Reklam gizlilik seçenekleri') + '</button></p>' : '') + '<p class="note">' + (window.KIT_BILLING ? '' : tx('Deneme modu: gerçek ödeme alınmaz, fiyatlar örnektir.')) + '</p></div>'
+      + '<div class="fld"><span>' + tx('Mağaza') + '</span><div class="shop">' + prods + '</div>' + yasal + (window.KIT_ADS && KIT_ADS.privacy ? '<p class="note"><button class="lnk" data-act="reklam-gizlilik" type="button">' + tx('Reklam gizlilik seçenekleri') + '</button></p>' : '') + '<p class="note">' + (window.KIT_BILLING ? '' : tx('Deneme modu: gerçek ödeme alınmaz, fiyatlar örnektir.')) + '</p></div>'
       + (CFG.DEV_TOOLS ? '<div class="tst"><button class="lnk" data-act="t-inci" type="button">' + tx('Test: 20 inci ekle') + '</button></div>' : '')
       + '<div class="foot"><button class="btn" data-act="geri-yukle" type="button">' + tx('Satın alımları geri yükle') + '</button><button class="btn pri" data-act="kapat" type="button" data-focus>' + tx('Kapat') + '</button></div>', 'carsi', { back: backToResult() });
   }

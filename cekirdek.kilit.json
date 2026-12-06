@@ -1,14 +1,14 @@
 {
- "not": "Bu dosyayı kur.js yazar. Aşağıdaki dosyalar ortak depodan gelir (github.com/Alpaybora/masalar); oyunun içinde elle düzenlenmez.",
- "surum": "24",
+ "not": "Bu dosyayı araclar/kur.js yazar. Aşağıdaki dosyalar ortak depodan gelir (github.com/Alpaybora/alpaybora-cekirdek); oyunun içinde elle düzenlenmez.",
+ "surum": "1",
  "dosyalar": {
   "kit/alpaybora-network.js": {
    "modul": "ag",
-   "ozet": "c541c4c97fe6243c"
+   "ozet": "f2a5a21ce6c3e912"
   },
   "tools/ag_yerel.py": {
    "modul": "ag",
-   "ozet": "d56cc14e528827c7"
+   "ozet": "b3f11301e7984bf6"
   },
   "kit/ai.js": {
    "modul": "cekirdek",
@@ -28,7 +28,7 @@
   },
   "kit/ek.js": {
    "modul": "cekirdek",
-   "ozet": "6c54ae80736477b7"
+   "ozet": "472eb787b49373ba"
   },
   "kit/fonts.css": {
    "modul": "cekirdek",
@@ -52,7 +52,7 @@
   },
   "kit/i18n.js": {
    "modul": "cekirdek",
-   "ozet": "0ef5d9457ac29fdc"
+   "ozet": "d0bfe166d1ff8d68"
   },
   "kit/kit.css": {
    "modul": "cekirdek",
@@ -72,7 +72,7 @@
   },
   "kit/shell.js": {
    "modul": "cekirdek",
-   "ozet": "ec585591679df838"
+   "ozet": "6cc35dd173fc106d"
   },
   "kit/ui.js": {
    "modul": "cekirdek",
@@ -80,11 +80,11 @@
   },
   "kit/vip.js": {
    "modul": "cekirdek",
-   "ozet": "389a0308bd05b5e4"
+   "ozet": "34c9e8d5e3e53b3b"
   },
   "kit/lang/en.js": {
    "modul": "cekirdek",
-   "ozet": "7e2a0a44bceeb3c0"
+   "ozet": "82e40e78ff9c2681"
   },
   "kit/fonts/figtree-latin-400-normal.woff2": {
    "modul": "cekirdek",
@@ -118,9 +118,17 @@
    "modul": "cekirdek",
    "ozet": "b3252ef48dfbfc51"
   },
+  "kit/vendor/html-to-image.js": {
+   "modul": "cekirdek",
+   "ozet": "350b025780552ce1"
+  },
+  "kit/vendor/html-to-image.LICENSE.txt": {
+   "modul": "cekirdek",
+   "ozet": "24f020baafe09999"
+  },
   "game/ortak-duzen.css": {
    "modul": "duzen",
-   "ozet": "b1c965ec4e0673a4"
+   "ozet": "847611219f36948e"
   },
   "game/masa-duzen.js": {
    "modul": "duzen",
@@ -279,6 +287,5 @@
    "ozet": "6148784a3cc36d5e"
   }
  },
- "bekleyen": {},
- "gonderim": "2663937"
+ "bekleyen": {}
 }

@@ -541,5 +541,22 @@ addLang("en", {
  "Yeni oyunumuzu kur: oyun başına +{0}": "Install a new game of ours: +{0} per game",
  "Bütün oyunlarımızın kurulum ödülü alındı": "Install rewards claimed for all our games",
  "Bugün başka bir oyunumuzu aç: +{0}": "Open another of our games today: +{0}",
- "Bugün başka bir oyunumuzda maç bitir: +{0}": "Finish a match in another of our games today: +{0}"
+ "Bugün başka bir oyunumuzda maç bitir: +{0}": "Finish a match in another of our games today: +{0}",
+ "Kardeş oyunlarımız": "Our sister games",
+ "Her biri ayrı bir oyun: tavlanın başka türleri ve masa oyunları.": "Each one is a different game: other kinds of backgammon and board games.",
+ "VIP Salon: VIP masaları, günlük VIP hediyesi, %20 inci indirimi, VIP görünüm": "VIP Lounge: VIP tables, daily VIP gift, 20% off pearls, VIP look",
+ ", reklamsız oyun": ", ad-free play",
+ "; arkadaşlarınla yazılı sohbet ve sesli görüşme": "; text chat and voice calls with your friends",
+ "Süre sonunda yenilenir, istediğin zaman iptal edilir.": "Renews at the end of the period; cancel any time.",
+ "Gizlilik politikası": "Privacy Policy",
+ "Kullanım koşulları": "Terms of Use",
+ "Kulüp üyeliği otomatik yenilenen bir aboneliktir: seçtiğin süre bitince aynı süre ve fiyatla yenilenir. Süre bitmeden en az 24 saat önce iptal etmezsen ücret mağaza hesabından alınır. Aboneliğini App Store ya da Google Play hesap ayarlarından yönetir ve iptal edersin.": "Club membership is an auto-renewing subscription: when the period you chose ends, it renews for the same period and price. Unless you cancel at least 24 hours before the period ends, your store account is charged. Manage or cancel it in your App Store or Google Play account settings.",
+ "Liste bu cihazda saklanır. Arkadaşına hediye kodu gönderebilirsin.": "Your list is kept on this device. You can send a gift code to a friend.",
+ "Kulüp üyelerine: VIP masaları, günlük hediye, VIP görünüm": "For Club members: VIP tables, daily gift, VIP look",
+ "Takım bu cihazda tutulur; üyeleri davet koduyla eklersin.": "Your team is kept on this device; you add members with an invite code.",
+ "Üyelik bitince VIP görünüm temel görünüme döner; satın aldıkların sende kalır.": "When membership ends, the VIP look returns to the basic look; anything you bought stays yours.",
+ "Dönem tasarımı: {0} tarihine kadar çarşıda.": "Limited design: in the bazaar until {0}.",
+ "Dönem tasarımı: satıştan kalktı, sende kalır.": "Limited design: no longer on sale, yours to keep.",
+ "{0} tarihine kadar": "until {0}",
+ "taslak": "draft"
 });

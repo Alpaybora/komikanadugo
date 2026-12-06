@@ -223,6 +223,7 @@ body.calm .top #bShop.purse,body.calm .top #bShop.purse::after{animation:none}
 #sheet .agvit li.bitti{opacity:.62;text-decoration:line-through;text-decoration-color:rgba(255,255,255,.5)}
 #sheet .agvit li .ok,#sheet .agvit .agv-rozet .ok{font-style:normal;font-weight:900;color:#9fe6b8}
 #sheet .agvit .agv-rozet.bitti .ok{color:#0e3a20}
+#sheet .agvit .agv-not{position:relative;z-index:1;margin:0;font-size:14px;line-height:1.4;opacity:.9}
 #sheet .agvit .agv-btn{position:relative;z-index:1;width:100%;margin-top:10px;min-height:46px;font-size:16px;font-weight:900;color:var(--g3-ink);border:1px solid #fff0bf;
   background:linear-gradient(180deg,var(--g3-gold1),var(--g3-gold2) 55%,var(--g3-gold3));box-shadow:0 4px 0 var(--g3-gold4),0 6px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.7)}
 #sheet .agvit .agv-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--g3-gold4)}

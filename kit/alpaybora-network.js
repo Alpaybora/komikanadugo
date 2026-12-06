@@ -13,12 +13,17 @@
   'use strict';
   const SURUM = 3;
   const BETIK = (typeof document !== 'undefined' && document.currentScript && document.currentScript.dataset.oyun) || null;   // <script ... data-oyun="izkapan">
-  // KESIF 25 → 40 (kullanıcı, 29 Kasım 2026): yeni kullanıcı getiren kurulum galibiyetten değerlidir; bedava incinin ana yolu ağ ve reklam.
-  const KESIF = 40, GUNLUK = 5, OYNA = 15, HATIR = [3, 10, 30];
+  // Çapraz ödül KAPALI (kullanıcı, 6 Aralık 2026: "Apple kurallarından sorunsuz geçecek şekilde ve kardeş oyunlar tekniğine uygun").
+  // App Store Review Guideline 3.2.2(vi): uygulama, başka uygulama indirmek ya da benzer bir pazarlama eylemi karşılığında ödül veremez.
+  // Bu yüzden kardeş oyunu kurmak, açmak, orada maç bitirmek ya da tanıtım kartını okumak inci vermez. Vitrin, bilgi kartı,
+  // hatırlatma ve oyunlar arası geçiş kalır; bedava inci her oyunun kendi içinden gelir (günün ilk galibiyeti, reklam, günlük hediye).
+  // Eski değerler (29 Kasım 2026): KESIF 40, GUNLUK 5, OYNA 15, BILGI_ODUL 1. Yalnız mağaza kuralları izin verirse açılır.
+  const CAPRAZ_ODUL = false;
+  const KESIF = CAPRAZ_ODUL ? 40 : 0, GUNLUK = CAPRAZ_ODUL ? 5 : 0, OYNA = CAPRAZ_ODUL ? 15 : 0, HATIR = [3, 10, 30];
   // Kardeş oyun bilgisi (kullanıcı, 29 Kasım 2026: "zaman zaman kardeş oyunlarla ilgili oyuncuyu sıkmadan bilgi verelim; bilgiyi açıp okursa 1 inci").
   // Maç bitince kısa bir bildirim: en erken BILGI_ILK. maçta, sonra en çok BILGI_ARA günde bir. Okunmadan geçilirse ara BILGI_ARA_UZUN güne çıkar,
   // okununca yeniden BILGI_ARA olur. Bilgiyi açıp BILGI_OKU_MS kadar açık tutan günde bir kez BILGI_ODUL inci alır. Keşfet'teki satıra dokunmak da aynı kartı açar.
-  const BILGI_ODUL = 1, BILGI_ARA = 3, BILGI_ARA_UZUN = 7, BILGI_ILK = 2, BILGI_OKU_MS = 2500;
+  const BILGI_ODUL = CAPRAZ_ODUL ? 1 : 0, BILGI_ARA = 3, BILGI_ARA_UZUN = 7, BILGI_ILK = 2, BILGI_OKU_MS = 2500;
   // Büyük çapraz görev (kullanıcı, 28 Kasım 2026: "görev öteki oyuna yönlendirecek; onu OYNADIĞINDA daha fazla para"):
   // ağdan gidilen oyunda bir maç bitirince hedef oyun imzalı bir dönüş adresi üretir; kaynak oyun imzayı doğrulayıp OYNA incisini verir.
   // İmza HMAC-SHA256, anahtar iki uygulamada da gömülüdür: istemci düzeyi bir bütünlük önlemidir, sunucu gelince sunucu imzasına taşınır.
@@ -93,7 +98,8 @@
   };
   T['sr-ME'] = T.cnr;
   const ANAHTAR = ['baslik', 'alt', 'indir', 'ac', 'yakinda', 'ilk', 'alindi', 'gorev', 'tamam', 'hatir', 'kesfet', 'kazanc', 'kapat', 'd_tintema', 'd_izkapan', 'd_gulbaha', 'd_terstavla', 'd_hapis', 'buyuk', 'buyukTamam', 'don', 'geri', 'd_bizingo',
-    'bilgi', 'oku', 'okuOdul', 'bilgiNot', 'okundu', 'b_tintema', 'b_izkapan', 'b_gulbaha', 'b_terstavla', 'b_hapis', 'b_bizingo', 'd_komikan', 'b_komikan'];
+    'bilgi', 'oku', 'okuOdul', 'bilgiNot', 'okundu', 'b_tintema', 'b_izkapan', 'b_gulbaha', 'b_terstavla', 'b_hapis', 'b_bizingo', 'd_komikan', 'b_komikan',
+    'altSade', 'hatirSade'];
   // Son 4 anahtar şimdilik yalnız tr ve en'dedir; öteki diller İngilizceye düşer (dil kuralı: tam çeviri en sona).
   T.tr.push('Büyük görev: ağdan gittiğin oyunda bir maç bitir (+{0})', 'Büyük görev tamamlandı', '{0} görevi tamam! Dön ve +{1} inci ödülünü al.', 'Ödülü al');
   T.en.push('Big task: finish a match in the game you visited (+{0})', 'Big task complete', '{0} task done! Go back and claim your +{1} pearls.', 'Claim reward');
@@ -116,6 +122,9 @@
   // d_komikan, b_komikan: yalnız tr ve en; öteki diller İngilizceye düşer.
   T.tr.push('Puma köpekleri avlar', 'And dağlarının kadim av oyunu. Bir yanda tek puma, öbür yanda bir köpek sürüsü: puma atlayarak köpek yakalar, köpekler onu kıstırmaya çalışır.');
   T.en.push('The puma hunts the dogs', 'An ancient hunt game of the Andes. One puma against a pack of dogs: the puma captures by jumping, the dogs try to corner it.');
+  // Ödülsüz ağ metinleri (6 Aralık 2026, Apple 3.2.2(vi)): yalnız tr ve en; öteki diller İngilizceye düşer (dil kuralı: tam çeviri en sona).
+  T.tr.push('Kardeş oyunlarımızı keşfet. Hepsi ayrı bir tavla ya da masa oyunu.', 'Kardeş oyunlarımıza göz attın mı? Keşfet\'te hepsi bir arada.');
+  T.en.push('Discover our sister games. Each one is a different backgammon or board game.', 'Have you seen our sister games? They are all in Discover.');
   function dil() {
     let l = (typeof I18N !== 'undefined' && I18N && I18N.lang) || (typeof document !== 'undefined' && document.documentElement.lang) || 'tr';
     if (T[l]) return l; l = String(l).split('-')[0]; return T[l] ? l : 'en';
@@ -244,15 +253,15 @@
     const g = bugun();
     const satir = o => {
       const var_ = !!kurulu[o.id], aldi = !!K.kesif[o.id], sat = satista(o);
-      const not = aldi ? t('alindi') : t('ilk', KESIF);
+      const not = !KESIF ? '' : aldi ? t('alindi') : t('ilk', KESIF);
       const btn = var_ ? '<button class="agb" type="button" data-ag="ac" data-id="' + o.id + '">' + t('ac') + '</button>'
         : sat ? '<button class="agb" type="button" data-ag="indir" data-id="' + o.id + '">' + t('indir') + '</button>'
         : '<button class="agb" type="button" disabled>' + t('yakinda') + '</button>';
-      return '<div class="ago" data-ago="' + o.id + '"><span class="agi" style="background:' + o.renk + '">' + o.ikon + '</span><span class="agt" data-ag="bilgi" data-id="' + o.id + '"><b>' + esc(o.ad) + ' ›</b><small>' + esc(t('d_' + o.id)) + '</small><em>' + esc(not) + '</em></span>' + btn + '</div>';
+      return '<div class="ago" data-ago="' + o.id + '"><span class="agi" style="background:' + o.renk + '">' + o.ikon + '</span><span class="agt" data-ag="bilgi" data-id="' + o.id + '"><b>' + esc(o.ad) + ' ›</b><small>' + esc(t('d_' + o.id)) + '</small>' + (not ? '<em>' + esc(not) + '</em>' : '') + '</span>' + btn + '</div>';
     };
-    return '<div class="agk" data-agk><p>' + esc(t('alt')) + '</p><div class="agl">' + digerleri().map(satir).join('') + '</div>'
-      + '<div class="agg">' + esc(K.gorevGun === g ? '✓ ' + t('tamam') : t('gorev', GUNLUK))
-      + '<br>' + esc(K.buyukGun === g ? '✓ ' + t('buyukTamam') : t('buyuk', OYNA)) + '</div></div>';
+    return '<div class="agk" data-agk><p>' + esc(t(CAPRAZ_ODUL ? 'alt' : 'altSade')) + '</p><div class="agl">' + digerleri().map(satir).join('') + '</div>'
+      + (CAPRAZ_ODUL ? '<div class="agg">' + esc(K.gorevGun === g ? '✓ ' + t('tamam') : t('gorev', GUNLUK))
+      + '<br>' + esc(K.buyukGun === g ? '✓ ' + t('buyukTamam') : t('buyuk', OYNA)) + '</div>' : '') + '</div>';
   }
   let hBox = null;
   function bildir(msg, kesfetDugmesi) {
@@ -278,7 +287,7 @@
     if (typeof document === 'undefined' || toplam < BILGI_ILK || n - B.son < B.ara || bKart) return false;
     const o = bilgiSiradaki(); if (!o) return false;
     const L = digerleri(); B.son = n; B.ara = BILGI_ARA_UZUN; B.sira = (L.indexOf(o) + 1) % L.length; yaz();   // okunursa ara yeniden kısalır
-    const odul = B.odulGun !== bugun() && !!C.inciEkle;
+    const odul = BILGI_ODUL > 0 && B.odulGun !== bugun() && !!C.inciEkle;
     setTimeout(() => {
       if (bKart) return;
       bildir(t('bilgi', o.ad), true);
@@ -293,7 +302,7 @@
   function bilgiAc(o, kaynak) {
     if (!o || typeof document === 'undefined') return;
     stilEkle(); if (hBox) { hBox.remove(); hBox = null; } bilgiKapat();
-    const B = K.bilgi, odul = B.odulGun !== bugun() && !!C.inciEkle;
+    const B = K.bilgi, odul = BILGI_ODUL > 0 && B.odulGun !== bugun() && !!C.inciEkle;
     const k = bKart = document.createElement('div'); k.className = 'agm'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-modal', 'true'); k.setAttribute('aria-label', t('bilgi', o.ad));
     k.innerHTML = '<div class="agmk"><span class="agi" style="background:' + o.renk + '">' + o.ikon + '</span><b>' + esc(o.ad) + '</b><small>' + esc(t('d_' + o.id)) + '</small><p>' + esc(t('b_' + o.id)) + '</p>'
       + '<em class="agmo" aria-live="polite">' + (odul ? esc(t('bilgiNot', BILGI_ODUL)) : '') + '</em><div class="agmb">' + dugme(o) + '<button class="agx" type="button" data-ag="bilgi-kapat">' + esc(t('kapat')) + '</button></div></div>';
@@ -359,7 +368,7 @@
       // Büyük görev dönüşü: bugün ağdan gelindiyse, buradaki İLK biten maçta kaynak oyuna imzalı dönüş teklif edilir (günde bir kez).
       const kay = Object.keys(K.geldi).find(x => K.geldi[x] === g && OYUNLAR.some(o2 => o2.id === x));
       let dolu = false;   // bu maçın sonunda başka bir ağ bildirimi çıkacaksa kardeş oyun bilgisi beklesin
-      if (kay && K.donusGun !== g) {
+      if (OYNA && kay && K.donusGun !== g) {
         dolu = true;
         K.donusGun = g; yaz();
         const n = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -374,14 +383,14 @@
           if (C.olc) try { C.olc('ag_donus_teklif', { hedef: kay }); } catch (e) {}
         });
       }
-      const kalan = digerleri().some(x => !K.kesif[x.id] && (satista(x) || kurulu[x.id]));
-      if (HATIR.includes(o.toplam) && K.hatirGun !== g && kalan) { dolu = true; K.hatirGun = g; K.hatirSay++; yaz(); setTimeout(() => bildir(t('hatir'), !!C.kesfetAc), 1200); }
+      const kalan = CAPRAZ_ODUL ? digerleri().some(x => !K.kesif[x.id] && (satista(x) || kurulu[x.id])) : digerleri().some(x => !kurulu[x.id] && satista(x));
+      if (HATIR.includes(o.toplam) && K.hatirGun !== g && kalan) { dolu = true; K.hatirGun = g; K.hatirSay++; yaz(); setTimeout(() => bildir(t(CAPRAZ_ODUL ? 'hatir' : 'hatirSade'), !!C.kesfetAc), 1200); }
       if (!dolu) bilgiDene(o.toplam);
       return o.toplam;
     },
     caprazGorev() { const g = bugun(); return { tamam: K.gorevGun === g, buyukTamam: K.buyukGun === g, acti: Object.keys(K.acti).filter(k => K.acti[k] === g), geldi: Object.keys(K.geldi).filter(k => K.geldi[k] === g), odul: GUNLUK, buyukOdul: OYNA }; },
     // İnci yetmeyince gösterilecek ağ fırsatı: ödülü alınmamış (mağazada ya da kurulu) oyun sayısı ve ödüller.
-    firsat() { const g = bugun(); return { kalan: digerleri().filter(x => !K.kesif[x.id] && (satista(x) || kurulu[x.id])).length, kesif: KESIF, gunluk: GUNLUK, oyna: OYNA, buyukTamam: K.buyukGun === g }; },
+    firsat() { const g = bugun(); return { odul: CAPRAZ_ODUL, kalan: digerleri().filter(x => !K.kesif[x.id] && (satista(x) || kurulu[x.id])).length, kesif: KESIF, gunluk: GUNLUK, oyna: OYNA, buyukTamam: K.buyukGun === g }; },
     kesifHtml, tara, baslik: () => t('baslik'), sekme: () => t('kesfet'),
     // Kardeş oyun bilgisi: kartı elle açar (id), maç sonrası denemesini çağırır (sınamalar için).
     bilgiAc: id => bilgiAc(OYUNLAR.find(x => x.id === id), 'el'), _bilgiDene: bilgiDene,

@@ -4,13 +4,13 @@
   "private": true,
   "description": "Komikan: puma ve köpekler av oyunu (Capacitor ile iOS ve Android)",
   "scripts": {
-    "test": "node tools/test.js && node ../masalar/kur.js . --denetle",
+    "test": "node tools/test.js && node ../alpaybora-cekirdek/araclar/kur.js . --denetle",
     "www": "python3 tools/www.py",
     "sync": "python3 tools/www.py && cap sync",
     "i18n": "node tools/i18n.js",
     "yayin": "python3 tools/www.py --yayin && cap sync",
-    "ortak": "node ../masalar/kur.js .",
-    "ortak:denetle": "node ../masalar/kur.js . --denetle"
+    "ortak": "node ../alpaybora-cekirdek/araclar/kur.js .",
+    "ortak:denetle": "node ../alpaybora-cekirdek/araclar/kur.js . --denetle"
   },
   "dependencies": {
     "@capacitor-community/admob": "8.4.2",

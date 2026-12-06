@@ -1,10 +1,10 @@
 # Komikan: ortak depo kuralı
 
-Komikan bir Alpaybora masa oyunudur. Masa oyunlarının ortak dosyaları github.com/Alpaybora/masalar deposunda durur ve oyuna kurulum betiğiyle kurulur.
+Komikan bir Alpaybora masa oyunudur. Bütün Alpaybora oyunlarının ortak dosyaları github.com/Alpaybora/alpaybora-cekirdek deposunda durur (6 Aralık 2026'dan beri; önce oradaki `disiplin/00-OKU-BENI.md`) ve oyuna kurulum betiğiyle kurulur.
 
-- `masalar.kilit.json` içinde adı geçen dosyalar ortak depoya aittir: bu depoda elle düzenleme. Değişikliği masalar deposunda yap, sonra kur: `npm run ortak` (depolar yan yana indirilmiş olmalı: `../masalar`).
-- Başka masa oyununda da işe yarayacak her düzenleme ve geliştirme önce masalar deposuna girer, sonra bütün masa oyunlarına kurulur (masalar deposunda `KURALLAR.md`). Yalnız bu oyuna ait olan (kurallar, tahta, görseller) burada kalır.
-- Burada denenip beğenilen bir ortak dosya değişikliği geri taşınır: `node ../masalar/kur.js . --al <dosya yolu>`.
+- `cekirdek.kilit.json` içinde adı geçen dosyalar ortak depoya aittir: bu depoda elle düzenleme. Değişikliği alpaybora-cekirdek deposunda yap, sonra kur: `npm run ortak` (depolar yan yana indirilmiş olmalı: `../alpaybora-cekirdek`).
+- Başka masa oyununda da işe yarayacak her düzenleme ve geliştirme önce alpaybora-cekirdek deposuna girer, sonra bütün oyunlara kurulur (`node araclar/kur.js --hepsi ..`). Yalnız bu oyuna ait olan (kurallar, tahta, görseller) burada kalır.
+- Burada denenip beğenilen bir ortak dosya değişikliği geri taşınır: `node ../alpaybora-cekirdek/araclar/kur.js . --al <dosya yolu>`.
 - Denetim: `npm run ortak:denetle` (ortak dosya elle değişmişse ya da ortak depo ilerlemişse hata verir).
 - Bu oyunun ne istediği `masalar.json` içindedir; `beklet` listesindeki dosyalar henüz ortak sürümle birleştirilmedi, nedenleri orada yazar.
 

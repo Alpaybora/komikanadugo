@@ -2,7 +2,7 @@
 # Alpaybora Oyun Ağı: yerel (native) ayarlar. Bütün oyunlarda aynıdır; kullanım: python3 tools/ag_yerel.py <oyun-id> [kök]
 #  Android: bu oyunun adres şeması (alpaybora-<id>://) için intent-filter; öteki oyunların kurulu olup olmadığını sorabilmek için <queries>.
 #  iOS: CFBundleURLTypes (bu oyunun şeması) ve LSApplicationQueriesSchemes (öteki oyunların şemaları).
-# Bu dosya ortak depodan gelir (github.com/Alpaybora/masalar, modül: ag); oyunun içinde düzenlenmez.
+# Bu dosya ortak depodan gelir (github.com/Alpaybora/alpaybora-cekirdek, modül: ag); oyunun içinde düzenlenmez.
 # Tekrar çalıştırılırsa bir şey değiştirmez. Katalog kit/alpaybora-network.js içindeki OYUNLAR ile aynı olmalı.
 import os, re, sys
 OYUNLAR = {'tintema': 'com.cintemani.cintemani', 'izkapan': 'com.izkapan.izkapan', 'gulbaha': 'com.alpaybora.gulbaha', 'terstavla': 'com.alpaybora.terstavla', 'hapis': 'com.alpaybora.hapis', 'bizingo': 'com.bizingo.bizingo', 'komikan': 'com.alpaybora.komikan'}

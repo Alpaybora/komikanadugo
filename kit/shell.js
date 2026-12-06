@@ -315,7 +315,7 @@
     if (res.extra) h += res.extra;
     if (staked) {
       h += gain(won && w.assist ? tx('Yardımlı galibiyet: ödül yok, giriş gitti: <i class="akce"></i> −{0}. Seviye ilerlemesi için yardımsız kazanmalısın.', fmt(G.fee)) : won ? (w.winInci ? tx('Ödül: +{0} <i class="akce"></i> ve +{1} <i class="inci"></i>', fmt(w.payout || 0), w.winInci) : tx('Ödül: +{0} <i class="akce"></i>', fmt(w.payout || 0))) : tie ? tx('Giriş geri verildi: <i class="akce"></i> {0}', fmt(G.fee)) : tx('Giriş gitti: <i class="akce"></i> −{0}', fmt(G.fee)));
-      if (won && !w.assist && w.wiCap) h += cheer(w.winInci ? tx('Bugünkü galibiyet incisi: {0}/{1}.', w.wiN, w.wiCap) : tx('Bugünkü galibiyet incisini aldın ({0}/{0}); yarın yine. Bedava inci: reklam ve Oyun Ağı.', w.wiCap));
+      if (won && !w.assist && w.wiCap) h += cheer(w.winInci ? tx('Bugünkü galibiyet incisi: {0}/{1}.', w.wiN, w.wiCap) : tx('Bugünkü galibiyet incisini aldın ({0}/{0}); yarın yine.', w.wiCap));
       if (w.vip) h += gain(tx('VIP masası: ödül {0} katı · +{1} VIP puanı', String(Kit.vip.cfg.odulX).replace('.', tx(',')), w.vip));
       if (w.streakBonus) h += gain(tx('Seri bonusu ({0} galibiyet üst üste): +{1} <i class="akce"></i>', w.streakN, fmt(w.streakBonus)));
       if (won && w.streakN) h += cheer(tx('{0}Bir sonrakini de kazanırsan seri bonusu +%{1}.', w.streakN > 1 ? tx('{0} galibiyetlik seridesin.', w.streakN) + ' ' : '', Math.min(E.cfg.streak.max, E.cfg.streak.step * w.streakN)));

@@ -558,5 +558,6 @@ addLang("en", {
  "Dönem tasarımı: {0} tarihine kadar çarşıda.": "Limited design: in the bazaar until {0}.",
  "Dönem tasarımı: satıştan kalktı, sende kalır.": "Limited design: no longer on sale, yours to keep.",
  "{0} tarihine kadar": "until {0}",
- "taslak": "draft"
+ "taslak": "draft",
+ "Bugünkü galibiyet incisini aldın ({0}/{0}); yarın yine.": "You've collected today's win pearls ({0}/{0}); more tomorrow."
 });

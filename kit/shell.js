@@ -516,6 +516,12 @@
   $('#bRules').addEventListener('click', showRules);
   $('#bNew').addEventListener('click', () => { S.opts.lig = 0; showNew(); });
   $('#bProfile').addEventListener('click', showProfile);
+  // Üst menüde Çevrimiçi düğmesi (kullanıcı, 6 Aralık 2026: "online butonunu menüye koy"). Yalnız sunucu adresi tanımlıysa (Kit.net.enabled) görünür;
+  // sunucu yokken çalışmayan düğme gösterilmez (mağaza incelemesi 2.1). Oyunun index.html'inde #bNew bulunmalıdır.
+  if (Kit.net && Kit.net.enabled && $('#bNew') && !$('#bOnline')) {
+    $('#bNew').insertAdjacentHTML('afterend', '<button class="lnk tl" id="bOnline" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Çevrimiçi</span></button>');
+    $('#bOnline').addEventListener('click', () => showNet());
+  }
   $('#bShop').addEventListener('click', () => showShop());
   $('#bGift').addEventListener('click', () => showDaily());   // üst şeritte her zaman görünen Hediye düğmesi (kullanıcı, 19 Kasım 2026)
   $('#bNoAds').addEventListener('click', () => showShop());

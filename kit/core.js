@@ -97,7 +97,50 @@ Kit.SFX = {
   fanfare: () => { [0, 0.13, 0.26].forEach(d => tone(523, 0, 0.1, 'square', 0.05, 0.1 + d)); [523, 659, 784, 1047].forEach(f => tone(f, 0, 0.9, 'triangle', 0.1, 0.52)); [1319, 1568, 2093].forEach((f, i) => tone(f, 0, 0.22, 'sine', 0.08, 0.7 + i * 0.11)); },
   doom: () => { tone(110, 38, 0.5, 'sine', 0.3, 0.1); [[392, 0, 0.4], [370, 0.42, 0.4], [311, 0.84, 0.44], [262, 1.3, 1.1]].forEach(n => tone(n[0], 0, n[2], 'sawtooth', 0.05, 0.35 + n[1])); }
 };
-Kit.sfx = name => { try { Kit.SFX[name](); } catch (err) {} };
+// ---------- Standart ses seti (8 Aralık 2026) ----------
+// Her oyuncuya bedava verilen kayıtlı sesler: kit/ses/*.mp3 (sentezle üretildi, telifsiz; kaynak: araclar/ses-uret.py).
+// Kit.sfx(ad) önce standart dosyayı çalar; dosya henüz yüklenmediyse ya da açılamadıysa oyunun kendi tonuna (Kit.SFX) düşer.
+// Oyuncu çarşıdan başka bir ses (ör. taş sesi paketi) seçtiyse oyun Kit.sesOzel = ad => true döndürür; o ad için oyunun sesi çalar.
+// Yeni oyunlar doğrudan Türkçe adları da kullanabilir: Kit.sfx('zarAt'), Kit.sfx('pulKoy') ... Döngü: const dur = Kit.sesDongu('zarDon'); dur();
+const KIT_YOL = (function () { try { const s = document.currentScript && document.currentScript.src; return s ? s.replace(/[^\/]*$/, '') : 'kit/'; } catch (err) { return 'kit/'; } })();
+const KIT_SES = { yuklu: {}, istendi: false };
+// ad: [dosya, ses düzeyi, hız]
+Kit.SES_STD = {
+  zarSalla: ['zar_sallama', 0.9], zarAt: ['zar_atma', 1], zarDon: ['zar_donme_dongu', 0.5], zarDur: ['zar_durma_1', 0.9], zarDur2: ['zar_durma_2', 0.9],
+  cift: ['cift_zar', 0.9], dugme: ['dugme', 0.6], pulKoy: ['pul_koyma', 1], pulKay: ['pul_kayma', 0.9], pulTopla: ['pul_toplama', 0.9],
+  pulKir: ['pul_kirma', 0.8], kapi: ['kapi_alma', 0.8], kazan: ['oyun_kazanma', 0.85], mars: ['mars', 0.85], kilPayi: ['kil_payi', 0.7],
+  kirilma: ['kirilma', 0.8], sira: ['sira_degisimi', 0.6], skor: ['skor_sayaci', 0.7],
+  // çekirdeğin ve oyunların eski adları
+  place: ['pul_koyma', 1], opp: ['pul_koyma', 0.7, 0.94], tak: ['pul_koyma', 1], tik: ['pul_koyma', 0.9, 1.3],
+  dice: ['zar_atma', 1], take: ['dugme', 0.6], tap: ['dugme', 0.5], good: ['pul_kirma', 0.7], bonus: ['pul_kirma', 0.8],
+  bad: ['kirilma', 0.6], pass: ['kil_payi', 0.6], round: ['sira_degisimi', 0.6], chime: ['sira_degisimi', 0.6],
+  coins: ['skor_sayaci', 0.6], win: ['oyun_kazanma', 0.85], fanfare: ['oyun_kazanma', 0.85], lose: ['kirilma', 0.8]
+};
+Kit.sesOzel = Kit.sesOzel || (() => false);
+function kitSesYukle(a) {
+  if (KIT_SES.istendi || !window.fetch) return; KIT_SES.istendi = true;
+  const adlar = {}; Object.keys(Kit.SES_STD).forEach(k => { adlar[Kit.SES_STD[k][0]] = 1; });
+  Object.keys(adlar).forEach(d => {
+    fetch(KIT_YOL + 'ses/' + d + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => new Promise((ok, no) => { const p = a.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }))
+      .then(buf => { KIT_SES.yuklu[d] = buf; }).catch(() => {});
+  });
+}
+function kitSesCal(ad, dongu) {
+  const s = Kit.SES_STD[ad]; if (!s) return null;
+  const a = Kit.audio(); if (!a) return dongu ? null : true;   // ses kapalıysa sessiz kal, tona da düşme
+  kitSesYukle(a); const buf = KIT_SES.yuklu[s[0]]; if (!buf) return null;
+  try {
+    const src = a.createBufferSource(), g = a.createGain();
+    src.buffer = buf; src.loop = !!dongu; src.playbackRate.value = s[2] || 1; g.gain.value = s[1] == null ? 1 : s[1];
+    src.connect(g); g.connect(a.destination); src.start(); return src;
+  } catch (err) { return null; }
+}
+Kit.sfx = name => {
+  try { if (!Kit.sesOzel(name) && kitSesCal(name)) return; } catch (err) {}
+  try { Kit.SFX[name](); } catch (err) {}
+};
+Kit.sesDongu = name => { const src = kitSesCal(name, true); return () => { try { if (src && src.stop) src.stop(); } catch (err) {} }; };
 
 // ---------- Titreşim ----------
 // Uygulamada Capacitor Haptics eklentisi, tarayıcıda (destekliyorsa) navigator.vibrate. kind: 'tap' | 'big' | 'bad'
@@ -165,7 +208,7 @@ const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform 
 let sessiz = null;
 function sesAc() {
   try {
-    Kit.audio();
+    Kit.audio(); if (actx) kitSesYukle(actx);   // standart sesler motor açılır açılmaz yüklenir
     if (actx && actx.state !== 'running') { const p = actx.resume(); if (p && p.catch) p.catch(() => {}); }
     if (actx && !sesAc.tamam) {   // sessiz bir tampon çalmak, iOS'ta motoru kesin açar
       const bf = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource(); src.buffer = bf; src.connect(actx.destination); src.start(0); sesAc.tamam = true;

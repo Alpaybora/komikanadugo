@@ -50,11 +50,11 @@
     E.fresh = () => ({ kmax: 1, akce: E.cfg.start.akce, inci: E.cfg.start.inci, xp: 0, games: 0, wins: 0, streak: 0, best: 0, lstreak: 0, last: [],
       dayLast: '', dayN: 0, dayRun: 0, dayMax: '', wiDay: '', wiN: 0, adDay: '', adN: 0, adAt: -99, sets: [first], set: first, badges: [], full: false, noAds: false, rec: {} });
     E.p = Object.assign(E.fresh(), E.load());
-    if (!Kit.cfg.SINIRSIZ_INCI && E.p.gelistirme) {   // sınırsız inciyle oynanmış kayıt mağaza sürümüne taşınmaz
+    if ((!Kit.cfg.SINIRSIZ_INCI && E.p.gelistirme) || (!Kit.cfg.TUM_ESYA && E.p.onizleme)) {   // sınırsız inciyle ya da bütün eşyalar açıkken oynanmış kayıt mağaza sürümüne taşınmaz
       E.p = E.fresh(); E.save(); Kit.store.del('oyun'); Kit.store.del('secim');   // yarım kalan maç ve ilk açılış seçimi de gider: oyun baştan, alıştırmayla başlar
       setTimeout(() => Kit.toast && Kit.toast(tx('Geliştirme dönemi kaydı sıfırlandı.'), 6000), 1500);
     }
-    gelistirme();
+    gelistirme(); onizleme();
     if (!E.sets[E.p.set]) E.p.set = first;
     E.p.kmax = Math.min(E.max, Math.max(1, E.p.kmax | 0));
     E.applySet();
@@ -66,8 +66,12 @@
   // işaretli kayıt açılışta sıfırlanır; sınırsız inciyle alınan hiçbir şey mağaza sürümüne geçmez. MAĞAZA SÜRÜMÜNDE AYAR false OLMALIDIR.
   const COK = 99999;
   E.inciYazi = () => (Kit.cfg.SINIRSIZ_INCI ? '∞' : E.p.inci);   // kesede ve bakiye satırlarında yazan inci
+  // Yayın öncesi önizleme (config TUM_ESYA; kullanıcı, 6 Aralık 2026: "yayına girene kadar tüm eşyaları kullanıma aç"): bütün tahta, pul, zar, avatar
+  // ve ötekiler satın almadan kullanılır (tam sürüm sahibi gibi). Yalnız bellektedir: kayda gerçek sahiplik yazılır ve kayıt "onizleme" diye işaretlenir;
+  // ayar kapatılınca işaretli kayıt açılışta sıfırlanır. VIP'e özel eşyalar VIP üyelikle açılır. MAĞAZA SÜRÜMÜNDE AYAR false OLMALIDIR.
+  function onizleme() { if (!Kit.cfg.TUM_ESYA) return; if (E.p.full !== true || E.gercekFull == null) E.gercekFull = !!E.p.full; E.p.full = true; E.p.onizleme = 1; }
   function gelistirme() { if (!Kit.cfg.SINIRSIZ_INCI) return; if (E.p.inci !== COK) E.gercekInci = E.p.inci; E.p.inci = COK; E.p.gelistirme = 1; }
-  const pack = p => { const d = Object.assign({}, p); delete d._s; if (Kit.cfg.SINIRSIZ_INCI) d.inci = E.gercekInci || 0; d.tMax = Kit.clock.max; d._s = Kit.sign(JSON.stringify(d)); return d; };
+  const pack = p => { const d = Object.assign({}, p); delete d._s; if (Kit.cfg.SINIRSIZ_INCI) d.inci = E.gercekInci || 0; if (Kit.cfg.TUM_ESYA) d.full = !!E.gercekFull; d.tMax = Kit.clock.max; d._s = Kit.sign(JSON.stringify(d)); return d; };
   const good = v => { if (!v || typeof v !== 'object') return false; if (!v._s) return 'eski'; const s = v._s, d = Object.assign({}, v); delete d._s; return Kit.sign(JSON.stringify(d)) === s; };
   E.load = function () {
     const a = Kit.store.get('ilerleme', null), b = Kit.store.get('ilerleme-y', null), ga = good(a);
@@ -80,7 +84,7 @@
     return p;
   };
   E.save = () => { if (Kit.cfg.SINIRSIZ_INCI) E.p.inci = COK; const d = pack(E.p); Kit.store.set('ilerleme', d); Kit.store.set('ilerleme-y', d); };
-  E.reset = () => { E.p = E.fresh(); gelistirme(); E.save(); E.applySet(); E.paint(); };
+  E.reset = () => { E.p = E.fresh(); gelistirme(); onizleme(); E.save(); E.applySet(); E.paint(); };
 
   // ---------- Görünüm setleri ----------
   // İki yol da desteklenir: CSS'te [data-set="..."] kuralları (Çintemani) ya da set tanımındaki vars ile değişken ezme (Oyun2).
@@ -212,7 +216,7 @@
   // Prototipte deneme modunda çalışır: gerçek ödeme alınmaz, ürün onayla eklenir.
   // Uygulamada window.KIT_BILLING = { purchase(product) -> Promise<bool>, restore() -> Promise<[id]> } tanımlanır; gerisi aynı kalır.
   E.grant = function (prod) {
-    if (prod.permanent) E.p.full = true;
+    if (prod.permanent) { E.p.full = true; E.gercekFull = true; }
     if (prod.noAds) E.p.noAds = true;
     if (prod.inci) E.p.inci += prod.inci;
     if (prod.akce) E.p.akce += prod.akce;

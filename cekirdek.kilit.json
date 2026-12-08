@@ -1,14 +1,14 @@
 {
  "not": "Bu dosyayı araclar/kur.js yazar. Aşağıdaki dosyalar ortak depodan gelir (github.com/Alpaybora/alpaybora-cekirdek); oyunun içinde elle düzenlenmez.",
- "surum": "3",
+ "surum": "14",
  "dosyalar": {
   "kit/alpaybora-network.js": {
    "modul": "ag",
-   "ozet": "f2a5a21ce6c3e912"
+   "ozet": "8b37c347ed0560a6"
   },
   "tools/ag_yerel.py": {
    "modul": "ag",
-   "ozet": "b3f11301e7984bf6"
+   "ozet": "1cf0c47e028d6c9d"
   },
   "kit/ai.js": {
    "modul": "cekirdek",
@@ -16,11 +16,11 @@
   },
   "kit/core.js": {
    "modul": "cekirdek",
-   "ozet": "7285790b4a4473b2"
+   "ozet": "202833bb308d9822"
   },
   "kit/economy.js": {
    "modul": "cekirdek",
-   "ozet": "d4d9b886e8623bf8"
+   "ozet": "c492363c2e2ca00c"
   },
   "kit/ek.css": {
    "modul": "cekirdek",
@@ -72,7 +72,7 @@
   },
   "kit/shell.js": {
    "modul": "cekirdek",
-   "ozet": "6219e3bd6251def4"
+   "ozet": "fb44a4e94ade40e8"
   },
   "kit/ui.js": {
    "modul": "cekirdek",
@@ -80,7 +80,7 @@
   },
   "kit/vip.js": {
    "modul": "cekirdek",
-   "ozet": "34c9e8d5e3e53b3b"
+   "ozet": "b66f8da4940933d4"
   },
   "kit/lang/en.js": {
    "modul": "cekirdek",
@@ -125,6 +125,78 @@
   "kit/vendor/html-to-image.LICENSE.txt": {
    "modul": "cekirdek",
    "ozet": "24f020baafe09999"
+  },
+  "kit/ses/cift_zar.mp3": {
+   "modul": "cekirdek",
+   "ozet": "6e172fe1a1d4405a"
+  },
+  "kit/ses/dugme.mp3": {
+   "modul": "cekirdek",
+   "ozet": "1999d4210911ec4f"
+  },
+  "kit/ses/kapi_alma.mp3": {
+   "modul": "cekirdek",
+   "ozet": "49b0201a5594984e"
+  },
+  "kit/ses/kil_payi.mp3": {
+   "modul": "cekirdek",
+   "ozet": "ecc183574e401351"
+  },
+  "kit/ses/kirilma.mp3": {
+   "modul": "cekirdek",
+   "ozet": "a53ac7559cd4d995"
+  },
+  "kit/ses/mars.mp3": {
+   "modul": "cekirdek",
+   "ozet": "db8d88347bbd6c64"
+  },
+  "kit/ses/oyun_kazanma.mp3": {
+   "modul": "cekirdek",
+   "ozet": "279bd991e8015bb9"
+  },
+  "kit/ses/pul_kayma.mp3": {
+   "modul": "cekirdek",
+   "ozet": "31b79a5c73692289"
+  },
+  "kit/ses/pul_kirma.mp3": {
+   "modul": "cekirdek",
+   "ozet": "9b37f2bc7e070485"
+  },
+  "kit/ses/pul_koyma.mp3": {
+   "modul": "cekirdek",
+   "ozet": "6b408cb5374754a3"
+  },
+  "kit/ses/pul_toplama.mp3": {
+   "modul": "cekirdek",
+   "ozet": "2637f3a95871275b"
+  },
+  "kit/ses/sira_degisimi.mp3": {
+   "modul": "cekirdek",
+   "ozet": "6d0fe112ed41f614"
+  },
+  "kit/ses/skor_sayaci.mp3": {
+   "modul": "cekirdek",
+   "ozet": "35f2a00a83488f04"
+  },
+  "kit/ses/zar_atma.mp3": {
+   "modul": "cekirdek",
+   "ozet": "d21604a9436cc082"
+  },
+  "kit/ses/zar_donme_dongu.mp3": {
+   "modul": "cekirdek",
+   "ozet": "b0ed936e04d95f59"
+  },
+  "kit/ses/zar_durma_1.mp3": {
+   "modul": "cekirdek",
+   "ozet": "ace3e0cb07562144"
+  },
+  "kit/ses/zar_durma_2.mp3": {
+   "modul": "cekirdek",
+   "ozet": "8c5f6c66691cf840"
+  },
+  "kit/ses/zar_sallama.mp3": {
+   "modul": "cekirdek",
+   "ozet": "ee726ef10e639e37"
   },
   "game/ortak-duzen.css": {
    "modul": "duzen",
@@ -288,5 +360,5 @@
   }
  },
  "bekleyen": {},
- "gonderim": "d453d41"
+ "gonderim": "62491ac"
 }

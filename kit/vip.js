@@ -31,8 +31,10 @@
 
   // ---------- VIP görünüm: vip: true taşıyan tahta yalnız üyeye açıktır ----------
   const owns0 = E.owns, use0 = E.useSet;
-  E.owns = id => { const s = E.sets && E.sets[id]; return s && s.vip ? V.on() : owns0(id); };
-  E.useSet = id => { const s = E.sets && E.sets[id]; return s && s.vip && !V.on() ? false : use0(id); };
+  // Yayın öncesi önizlemede (config TUM_ESYA) VIP görünüm öğeleri de üyeliksiz kullanılır; VIP masaları, indirim ve hediyeler yine üyeliğe bağlıdır.
+  V.gorunum = () => V.on() || !!Kit.cfg.TUM_ESYA;
+  E.owns = id => { const s = E.sets && E.sets[id]; return s && s.vip ? V.gorunum() : owns0(id); };
+  E.useSet = id => { const s = E.sets && E.sets[id]; return s && s.vip && !V.gorunum() ? false : use0(id); };
 
   // ---------- Kayıt: günlük ve haftalık hediye, bu ayın VIP puanı ----------
   const wk = () => { const d = new Date(Kit.now()); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return Kit.dayStr(d); };   // haftanın pazartesisi

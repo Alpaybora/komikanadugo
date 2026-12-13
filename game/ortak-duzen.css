@@ -287,7 +287,7 @@ body.calm .top #bShop.purse,body.calm .top #bShop.purse::after{animation:none}
 /* Yatık telefon (kullanıcı, 30 Kasım 2026: "telefonu yatay yapınca tahta ekran dışına çıkıyor"): 3B/Görsel sahne enine göre değil
    ekranın yüksekliğine göre boyutlanır; oranı korunur, sol sütunda ortalanır. */
 @media (min-aspect-ratio:4/3) and (min-width:540px){
-  .app:has(#stage.b3on){height:100dvh;max-height:100dvh;overflow:hidden}
+  .app:has(#stage.b3on){/*uyum*/height:100vh;height:100dvh;/*uyum*/max-height:100vh;max-height:100dvh;overflow:hidden}
   #stage.b3on{width:auto;height:100%;max-width:100%;max-height:100%;justify-self:center;align-self:center;flex:none}
 }
 /* Tahtanın altındaki ikinci fon kalktı (kullanıcı, 30 Kasım 2026: "tahtanın arkasında iki tane fon var; tahtanın altındakini kaldıralım"):

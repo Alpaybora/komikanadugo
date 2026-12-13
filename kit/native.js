@@ -168,7 +168,7 @@
 // "Ürün kimliği" aynı yazılır). Masaüstünde reklam yoktur; "Reklamsız oyun" satılmaz.
 // Mağazaya bağlanılamazsa (imzasız deneme paketi, mağaza dışı kurulum, eski macOS) KIT_BILLING hazır olmaz ve ürünler satıştan kalkar;
 // economy.js yayın sürümünde hiçbir şeyi bedava vermez (Kit.trialOK).
-// NOT: Gerçek Mac ve Windows'ta, mağaza sandbox hesabıyla sınanmadı; eklentinin kaynağına (0.9.1) göre yazıldı.
+// NOT: Gerçek Mac ve Windows'ta, mağaza sandbox hesabıyla sınanmadı; eklentinin kaynağına (0.10.0-rc.10) göre yazıldı.
 (function () {
   const T = window.__TAURI__;
   if (!T || !T.core || (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) return;

@@ -261,7 +261,7 @@
       + '</details>'
       + '<div class="fld"><label for="dLang">' + tx('Dil') + (I18N.lang === 'en' ? '' : ' · Language') + '</label><select id="dLang" class="sel" data-change="dil">' + LANG_LIST.filter(r => r[0] === 'tr' || LANGS[r[0]]).map(r => '<option value="' + r[0] + '"' + (r[0] === I18N.lang ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select></div>'
       + (CFG.DEV_TOOLS ? '<div class="tst"><button class="lnk" data-act="t-ac" type="button">' + tx('Test: tüm seviyeleri aç') + '</button><button class="lnk" data-act="t-akce" type="button">' + tx('Test: 1.000 akçe ekle') + '</button><button class="lnk" data-act="t-sifir" type="button">' + tx('İlerlemeyi sıfırla') + '</button></div>' : '')
-      + (Kit.net && Kit.net.enabled ? '<div class="fld"><button class="btn" data-act="net-lobi" type="button">' + tx('Çevrimiçi oyna') + '</button>' + (GAME.newExtra ? ' ' + GAME.newExtra() : '') + '</div>' : '')
+      + (Kit.net && Kit.net.mac ? '<div class="fld"><button class="btn" data-act="net-lobi" type="button">' + tx('Çevrimiçi oyna') + '</button>' + (GAME.newExtra ? ' ' + GAME.newExtra() : '') + '</div>' : '')
       + '<div class="foot"><button class="btn" data-act="kapat" type="button">' + tx('Vazgeç') + '</button><button class="btn pri" data-act="basla" type="button" data-focus' + (blocked ? ' disabled' : '') + '>' + tx('Başlat{0}', !o.train && ai && sel ? coin('akce', fmt(feeOf(sel))) : '') + '</button></div>',
     'yeni', { back: backToResult() });
     const m = $('#dMore'); if (m) m.addEventListener('toggle', () => { S.more = m.open; });
@@ -516,9 +516,9 @@
   $('#bRules').addEventListener('click', showRules);
   $('#bNew').addEventListener('click', () => { S.opts.lig = 0; showNew(); });
   $('#bProfile').addEventListener('click', showProfile);
-  // Üst menüde Çevrimiçi düğmesi (kullanıcı, 6 Aralık 2026: "online butonunu menüye koy"). Yalnız sunucu adresi tanımlıysa (Kit.net.enabled) görünür;
+  // Üst menüde Çevrimiçi düğmesi (kullanıcı, 6 Aralık 2026: "online butonunu menüye koy"). Yalnız sunucu adresi tanımlı ve maç açıksa (Kit.net.mac; MAC: false ile kapanır) görünür;
   // sunucu yokken çalışmayan düğme gösterilmez (mağaza incelemesi 2.1). Oyunun index.html'inde #bNew bulunmalıdır.
-  if (Kit.net && Kit.net.enabled && $('#bNew') && !$('#bOnline')) {
+  if (Kit.net && Kit.net.mac && $('#bNew') && !$('#bOnline')) {
     $('#bNew').insertAdjacentHTML('afterend', '<button class="lnk tl" id="bOnline" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Çevrimiçi</span></button>');
     $('#bOnline').addEventListener('click', () => showNet());
   }
@@ -609,7 +609,7 @@
       if (saved && saved.t != null && S.G.k && GAME.stages[S.G.k].sure && S.myTurn()) { T.start(GAME.timerKey ? GAME.timerKey(S.G) : String(S.G.ply), GAME.stages[S.G.k].sure * 1000, Math.max(1500, saved.t)); T.away(Math.max(0, Date.now() - (saved.at || Date.now()))); }   // kapalı geçen süre bekleme payından sonra düşer
       S.render();
       if (GAME.over(S.G)) showResult(); else S.proceed();
-    } else if (Kit.net && Kit.net.enabled && Kit.store.get('cevrimici', 0)) { startGame(true);   // çevrimiçi maç sürüyordu: arkada sessizce beklenir, sunucu maçı geri getirir
+    } else if (Kit.net && Kit.net.mac && Kit.store.get('cevrimici', 0)) { startGame(true);   // çevrimiçi maç sürüyordu: arkada sessizce beklenir, sunucu maçı geri getirir
     } else if (first && GAME.tour && !CFG.NO_TOUR) { startGame(true); saveOpts(); showTour(0); }   // ilk açılış: arkada alıştırma oyunu, önde kısa tur
     else if (S.opts.train) startGame();
     else { startGame(true); showNew(); }   // seviyeli oyun ücretli: açılışta kendiliğinden başlamaz, oyuncu seçer

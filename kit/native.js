@@ -2,7 +2,7 @@
 // Mağaza sürümü köprüsü: gerçek ödeme (App Store, Google Play), reklam (AdMob) ve izin ekranları.
 // Yalnızca Capacitor uygulamasında ve config.js içinde STORE doldurulmuşsa çalışır; tarayıcıda ve prototipte hiçbir şey yapmaz (deneme modu sürer).
 // Gereken eklentiler: @capacitor-community/admob (8.x) ve cordova-plugin-purchase (13.x). Kurulum adımları: YAYIN-KURULUMU.md.
-// NOT: Bu dosya gerçek cihazda sınanmadı; eklentilerin belgelerindeki arayüze göre yazıldı. İlk derlemede test reklamları ve deneme alımlarıyla doğrulanmalıdır.
+// NOT: Bu dosya gerçek cihazda sınanmadı (teslim ve doğrulama bölümü çekirdek 16'da yeniden yazıldı, o da sınanmadı); eklentilerin belgelerindeki arayüze göre yazıldı. İlk derlemede test reklamları ve deneme alımlarıyla doğrulanmalıdır.
 // Uygulamada ekran görüntüsünü kaydetme ve paylaşma (STORE gerekmez): @capacitor/filesystem + @capacitor/share.
 // Resim uygulamanın önbelleğine yazılır, telefonun paylaşım penceresi açılır (Galeriye kaydet, WhatsApp...).
 (function () {
@@ -22,25 +22,63 @@
 
   // ---------- Ödeme ----------
   // Çekirdekteki ürün kimliği (tam, reklamsiz, inci60...) -> mağazadaki ürün kimliği eşlemesi config.js içindedir.
-  const pending = {}; let store = null, plat = null;
+  // Teslim (çekirdek 16, 12 Aralık 2026): ürün makbuz doğrulanınca (verified) verilir, sonra işlem kapatılır (finish).
+  // Aynı işlem iki kez verilmez (işlem kimliği kayıtta tutulur); oturum dışında gelen alım da verilir (Ask to Buy,
+  // Play'de sonradan onaylanan ödeme, ödeme sırasında kapanan uygulama). Doğrulayıcı: STORE.validator ya da sunucu adresinden
+  // türetilen https://<sunucu>/dogrula. İkisi de yoksa eklenti cihazda doğrular (yayında sunucu önerilir: sunucu/KURULUM.md).
+  const pending = {}; let store = null, plat = null, PT = null;
   const coreOf = sid => Object.keys(cfg.products || {}).find(k => cfg.products[k] === sid);
+  const dogrulayici = () => {
+    if (typeof cfg.validator === 'string') return cfg.validator;
+    const u = (Kit.net && Kit.net.url) || '';
+    const m = /^wss?:\/\/([^/]+)/i.exec(u);
+    return m ? (/^wss:/i.test(u) ? 'https://' : 'http://') + m[1] + '/dogrula?oyun=' + encodeURIComponent(GAMECFG.id || '') : '';
+  };
+  // Verilmiş işlemler: son 200 işlem kimliği (E.p.rec.islem). Kalıcı ürünler zaten bir kez verilir; asıl korunan sarf ürünler (inci, hak).
+  const islemler = () => { const r = Kit.eco.p.rec = Kit.eco.p.rec || {}; return (r.islem = r.islem || []); };
+  const verildi = id => !!id && islemler().indexOf(id) >= 0;
+  const isle = id => { if (!id) return; const L = islemler(); L.push(id); if (L.length > 200) L.splice(0, L.length - 200); };
+  function teslim(t, list) {
+    const tid = t.transactionId || '';
+    if (verildi(tid)) return false;
+    let verdi = false;
+    (t.products || []).forEach(x => {
+      const f = pending[x.id], p = list.find(q => q.id === coreOf(x.id));
+      if (!p) return;
+      if (f) { delete pending[x.id]; f(true); verdi = true; }   // satın alma penceresinden: E.purchase verir
+      else if (!p.sub) { Kit.eco.grant(p); verdi = true; }   // oturum dışında gelen ya da yarım kalmış alım (abonelik makbuzdan eşlenir: syncSubs)
+    });
+    isle(tid); Kit.eco.save();
+    return verdi;
+  }
   function initStore() {
     const P = window.CdvPurchase; if (!P || typeof Kit === 'undefined' || !Kit.eco || !Kit.eco.cfg) { setTimeout(initStore, 400); return; }
-    store = P.store; plat = ios ? P.Platform.APPLE_APPSTORE : P.Platform.GOOGLE_PLAY;
+    store = P.store; plat = ios ? P.Platform.APPLE_APPSTORE : P.Platform.GOOGLE_PLAY; PT = P.TransactionState;
+    const v = dogrulayici();
+    if (v) { store.validator = v; store.validator_privacy_policy = ['fraud']; }   // cihaz bilgisi gönderilmez; yalnız eklenti sürümü gider
+    store.applicationUsername = () => (Kit.net && Kit.net.pid) || undefined;   // sunucu aboneliği bu oyuncu kimliğine bağlar (sohbet izni)
+    store.obfuscator = 'uuid';
     const list = Kit.eco.cfg.products.filter(p => cfg.products && cfg.products[p.id]);
     store.register(list.map(p => ({ id: cfg.products[p.id], platform: plat, type: p.sub ? P.ProductType.PAID_SUBSCRIPTION : p.inci || p.cons ? P.ProductType.CONSUMABLE : P.ProductType.NON_CONSUMABLE })));
     store.when()
       .productUpdated(sp => { const p = list.find(x => cfg.products[x.id] === sp.id); if (p && sp.pricing && sp.pricing.price) p.price = sp.pricing.price; })   // mağazadaki gerçek, yerel fiyat
-      .approved(t => t.verify())
-      .verified(r => r.finish())
-      .finished(t => (t.products || []).forEach(x => {
-        const f = pending[x.id], core = coreOf(x.id), p = list.find(q => q.id === core);
-        if (f) { delete pending[x.id]; f(true); }
-        else if (p && !p.inci && !p.cons) { Kit.eco.grant(p); Kit.shell.render(); }   // başka cihazda alınmış ya da yarım kalmış kalıcı ürün
-      }));
+      .approved(t => { if (verildi(t.transactionId)) t.finish(); else t.verify(); })   // StoreKit 2 açılışta biten işlemi yeniden onaylar: ikinci kez verilmez
+      .pending(t => (t.products || []).forEach(x => { const f = pending[x.id]; if (f) { delete pending[x.id]; f(false); Kit.toast(tx('Ödemen onay bekliyor. Onaylanınca ürün kendiliğinden eklenir.'), 5000); } }))
+      .verified(r => {
+        let yeni = false;
+        ((r.sourceReceipt && r.sourceReceipt.transactions) || []).forEach(t => { if (t.state === PT.APPROVED && teslim(t, list)) yeni = true; });
+        r.finish();
+        if (yeni) Kit.shell.render();
+      })
+      .unverified(r => {
+        const pl = (r && r.payload) || {}, gecici = pl.code === P.ErrorCode.COMMUNICATION || (pl.status | 0) >= 500 || pl.code === 6778002;
+        const bekleyen = Object.keys(pending); bekleyen.forEach(k => { const f = pending[k]; delete pending[k]; f(false); });
+        if (bekleyen.length) Kit.toast(gecici ? tx('Ödemen alındı ama şu an doğrulanamadı. Bağlantı gelince ürün kendiliğinden eklenir.') : tx('Satın alma doğrulanamadı. Biraz sonra Çarşı’daki "Satın alımları geri yükle" düğmesini dene.'), 6000);
+        log('doğrulanamadı', pl.code, pl.message);
+      });
     store.error(e => log('ödeme hatası', e && e.message));
     // Abonelik (p.sub): her açılışta ve makbuz güncellendiğinde mağazaya sorulur; sürüyorsa uzatılır, bitmişse düşürülür.
-    // NOT: bu bölüm de sınanmadı. Sunucu tarafında makbuz doğrulaması olmadan abonelik cihazda kandırılabilir.
+    // Sunucu varsa abonelik orada da makbuzdan doğrulanır; sohbet ve sesli görüşme izni sunucunun kaydına bakar (sunucu/).
     // Birden çok süre (1, 6, 12 ay) tek üyeliktir: biri sürüyorsa üyelik uzatılır, hiçbiri sürmüyorsa düşürülür.
     const syncSubs = () => { const subs = list.filter(p => p.sub), on = subs.find(p => store.owned(cfg.products[p.id])); if (on) Kit.eco.grant(on); else if (subs.length && Kit.eco.revoke) Kit.eco.revoke(subs[0]); };
     store.when().receiptsReady(syncSubs).receiptUpdated(syncSubs);

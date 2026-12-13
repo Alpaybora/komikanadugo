@@ -19,7 +19,8 @@
   const ver = o => { if (o.akce) E.p.akce += o.akce; if (o.inci) E.p.inci += o.inci; };
 
   // ---------- Kulüp üyeliği: yenilenen abonelik, üç süre. Yazılı sohbet ve sesli görüşme yalnız üyelere açılır ----------
-  // UYARI: buradaki denetim cihazdadır ve kandırılabilir. Yayında sunucu, mesajı ya da aramayı aktarmadan önce aboneliği mağaza makbuzundan doğrulamalıdır.
+  // Buradaki denetim cihazdadır. Sunucu (sunucu/sohbet.js) mesajı ve aramayı aktarmadan önce aboneliği kendi kaydından (mağaza makbuzu
+  // doğrulaması, sunucu/dogrulama.js) denetler; cihazdaki kaydı değiştiren biri sunucudan geçemez.
   const isSub = () => { const s = rec().sub; return !!s && s.until > Kit.now(); };
   const subLeft = () => Math.max(0, Math.ceil((rec().sub.until - Kit.now()) / 864e5));
   // Üyelik açıklaması yalnız bu kurulumda gerçekten çalışan faydaları yazar (App Store 2.3.1 ve 3.1.2, 6 Aralık 2026):
@@ -176,9 +177,11 @@
   const inviteText = () => tx('{0} oynayalım! Arkadaş kodum: {1}', cfg().ad || GAME.name, fmtCode(myCode()));
   const blocked = code => (rec().blocked || []).indexOf(code) >= 0;
   const netOn = () => !!(Kit.net && Kit.net.enabled);
-  // Sunucuya bağlanır ve arkadaş kodunu bildirir ({ t: 'social', code }); sunucu mesajı ve aramayı bu koda göre aktarır.
-  // Sunucu "from" alanını kendisi yazmalı ve göndericinin aboneliğini doğrulamalıdır (sunucuda henüz yok).
-  const online = fn => Kit.net.open(() => { Kit.net.send({ t: 'social', code: myCode() }); if (fn) fn(); });
+  // Sunucuya bağlanır; arkadaş kodunu, arkadaş listesindeki kodları ve engellenenleri bildirir ({ t: 'social', code, friends, blocked }).
+  // Sunucu mesajı ve aramayı yalnız iki taraf birbirini listesine eklemişse ve alıcı göndereni engellememişse aktarır; "from" alanını kendisi yazar (sunucu/sohbet.js).
+  const sosyalBildir = () => Kit.net.send({ t: 'social', code: myCode(), friends: friends().map(f => f.code), blocked: (rec().blocked || []).slice() });
+  const online = fn => Kit.net.open(() => { sosyalBildir(); if (fn) fn(); });
+  const tazele = () => { if (netOn() && Kit.net.ready) sosyalBildir(); };   // liste değişince sunucu da bilsin
   function showFriends(msg) {
     FR_MAX = frMax(); const F = friends(), sub = isSub(), nx = frNext();
     const rows = F.map((f, i) => '<div class="it fr"><i class="frav">' + esc(f.name.slice(0, 1).toUpperCase()) + '</i><div class="tx"><b>' + esc(f.name) + '</b><small>' + fmtCode(f.code) + (blocked(f.code) ? ' · ' + tx('engelli') : unread(f.code) ? ' · ' + tx('{0} yeni mesaj', unread(f.code)) : '') + '</small></div>'
@@ -196,7 +199,7 @@
   }
   Kit.on('arkadas', () => showFriends());
   Kit.on('ark-kod', () => Kit.share(inviteText()));
-  Kit.on('ark-sil', b => { const f = friends()[+b.dataset.val]; if (f) { friends().splice(+b.dataset.val, 1); delete chats()[f.code]; Kit.eco.save(); } showFriends(); });
+  Kit.on('ark-sil', b => { const f = friends()[+b.dataset.val]; if (f) { friends().splice(+b.dataset.val, 1); delete chats()[f.code]; Kit.eco.save(); tazele(); } showFriends(); });
   Kit.on('ark-ekle', () => {
     const name = ($('#frName').value || '').trim().slice(0, 16), code = ($('#frCode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), F = friends();
     if (!name) { showFriends(tx('Arkadaşının adını yaz.')); return; }
@@ -204,7 +207,7 @@
     if (code === myCode()) { showFriends(tx('Bu senin kendi kodun.')); return; }
     if (F.some(f => f.code === code)) { showFriends(tx('Bu kod listende var.')); return; }
     FR_MAX = frMax(); if (F.length >= FR_MAX) { const nx = frNext(); showFriends(nx ? tx('Liste dolu. {0}. seviyede {1} kişiye çıkar.', nx[0], nx[1]) : tx('Liste dolu.')); return; }
-    F.push({ name: name, code: code, at: Date.now() }); Kit.eco.save(); Kit.sfx('good'); showFriends();
+    F.push({ name: name, code: code, at: Date.now() }); Kit.eco.save(); tazele(); Kit.sfx('good'); showFriends();
   });
   // Sohbet ve sesli görüşme yalnız aboneye açılır; abone değilse üyelik gösterilir.
   function needSub(i) {
@@ -215,10 +218,13 @@
 
   // ---------- Yazılı sohbet (yalnız aboneler, yalnız listedeki arkadaşlarla) ----------
   // Mağaza kuralları gereği: kullanım koşulu onayı, uygunsuz sözü süzme, şikayet ve engelleme vardır.
-  // İletim: sunucu varsa { t: 'chat', to: kod, x: metin } gider; sunucunun bunu arkadaşa aktarması gerekir (sunucuda yok).
-  const CHAT_MAX = 50, CHAT_LEN = 200;
-  const BAD = ['salak', 'aptal', 'gerizekalı', 'şerefsiz', 'ahmak', 'idiot', 'stupid', 'moron'];   // küçük örnek liste; yayında tam liste ya da süzme hizmeti gerekir
+  // İletim: sunucu varsa { t: 'chat', to: kod, x: metin } gider; sunucu (sunucu/sohbet.js) süzer, hızı sınırlar, şikayeti kaydeder ve arkadaşa aktarır.
+  // Yaş (çekirdek 16): kurallar penceresi doğum yılını sorar (yönlendirmesiz); 13 yaş altına sohbet ve sesli görüşme kapalı kalır. Yalnız sonuç saklanır, yıl saklanmaz.
+  const CHAT_MAX = 50, CHAT_LEN = 200, YAS_ALT = 13;
+  const BAD = ['salak', 'aptal', 'gerizekalı', 'şerefsiz', 'ahmak', 'idiot', 'stupid', 'moron'];   // cihazdaki kaba süzgeç; asıl liste sunucudadır (sunucu/suzgec.js)
   const clean = s => BAD.reduce((t, w) => t.replace(new RegExp(w, 'gi'), '*'.repeat(w.length)), s);
+  // Bağlantı, e-posta ve telefon numarası paylaşılamaz (oyuncuyu oyun dışına çekme ve kişisel bilgi; sunucu da aynısını denetler).
+  const ILETISIM = /(https?:\/\/|www\.|[\w.-]+@[\w-]+\.|\b[\w-]+\.(com|net|org|tr|io|me|gg|app|co|ly|link)\b|(\d[\s\-().]*){9,})/i;
   const chats = () => { const r = rec(); return (r.chat = r.chat || {}); };
   const unread = code => (chats()[code] || []).filter(m => !m.m && !m.r).length;
   let chatWith = '';
@@ -226,9 +232,18 @@
   function showChat(i, msg) {
     const f = friends()[i]; if (!f) { showFriends(); return; }
     const r = rec();
+    if (r.chatYas === 'k') {
+      Kit.openDlg('<h2 id="dlgT">' + tx('Sohbet') + '</h2><p>' + tx('Yazılı sohbet ve sesli görüşme {0} yaşından küçüklere kapalıdır. Arkadaşlarınla hediyeleşmeye devam edebilirsin.', YAS_ALT) + '</p><div class="foot"><button class="btn pri" data-act="arkadas" type="button" data-focus>' + tx('Geri') + '</button></div>', 'kural', { back: showFriends });
+      return;
+    }
     if (!r.chatOk) {
-      Kit.openDlg('<h2 id="dlgT">' + tx('Sohbet kuralları') + '</h2><ul class="rl"><li>' + tx('Hakaret, tehdit, taciz ve müstehcen içerik yasaktır.') + '</li><li>' + tx('Uygunsuz sözler süzülür. Rahatsız eden kişiyi şikayet edebilir ve engelleyebilirsin.') + '</li><li>'
-        + tx('Şikayet edilen hesaplar incelenir; kuralları çiğneyenin sohbeti kapatılır.') + '</li></ul><div class="foot"><button class="btn" data-act="arkadas" type="button">' + tx('Vazgeç') + '</button><button class="btn pri" data-act="ch-kabul" data-val="' + i + '" type="button" data-focus>' + tx('Kabul ediyorum') + '</button></div>', 'kural', { back: showFriends });
+      const yil = new Date().getFullYear(), yillar = Array.from({ length: 100 }, (_, k) => yil - k).map(y => '<option value="' + y + '">' + y + '</option>').join('');
+      Kit.openDlg('<h2 id="dlgT">' + tx('Sohbet kuralları') + '</h2>' + (msg ? '<p class="warn">' + msg + '</p>' : '') + '<ul class="rl"><li>' + tx('Hakaret, tehdit, taciz ve müstehcen içerik yasaktır.') + '</li><li>' + tx('Uygunsuz sözler süzülür. Rahatsız eden kişiyi şikayet edebilir ve engelleyebilirsin.') + '</li><li>'
+        + tx('Telefon numarası, adres, e-posta ve bağlantı paylaşılamaz.') + '</li><li>'
+        + tx('Şikayet edilen hesaplar incelenir; kuralları çiğneyenin sohbeti kapatılır.') + '</li></ul>'
+        + '<div class="fld"><label for="chYil">' + tx('Doğum yılın') + '</label><select id="chYil" class="sel"><option value="">' + tx('Seç') + '</option>' + yillar + '</select></div>'
+        + '<p class="note yasal">' + X.yasalBag() + '</p>'
+        + '<div class="foot"><button class="btn" data-act="arkadas" type="button">' + tx('Vazgeç') + '</button><button class="btn pri" data-act="ch-kabul" data-val="' + i + '" type="button" data-focus>' + tx('Kabul ediyorum') + '</button></div>', 'kural', { back: showFriends });
       return;
     }
     const L = chats()[f.code] || [], bl = blocked(f.code);
@@ -248,21 +263,27 @@
   function sendChat(i) {
     const f = friends()[i], inp = $('#chMsg'); if (!f || !inp || blocked(f.code) || !isSub()) return;
     const x = clean((inp.value || '').trim().slice(0, CHAT_LEN)); if (!x) return;
+    if (ILETISIM.test(x)) { showChat(i, tx('Bağlantı, telefon numarası ve e-posta paylaşılamaz.')); const n = $('#chMsg'); if (n) n.value = x; return; }
     const rec1 = { m: 1, t: Date.now(), x: x, s: netOn() ? 'b' : 'y' };
     pushChat(f.code, rec1);
     if (netOn()) online(() => { Kit.net.send({ t: 'chat', to: f.code, from: myCode(), x: x }); rec1.s = 'g'; Kit.eco.save(); if (Kit.dlg.kind === 'sohbet' && chatWith === f.code) { const k = friends().indexOf(f); if (k >= 0) showChat(k); } });
     showChat(i);
   }
   Kit.on('ark-sohbet', b => { if (!needSub()) showChat(+b.dataset.val); });
-  Kit.on('ch-kabul', b => { rec().chatOk = Date.now(); Kit.eco.save(); showChat(+b.dataset.val); });
+  Kit.on('ch-kabul', b => {
+    const y = +(($('#chYil') || {}).value || 0), i = +b.dataset.val;
+    if (!y) { showChat(i, tx('Doğum yılını seç.')); return; }
+    if (new Date().getFullYear() - y - 1 < YAS_ALT) rec().chatYas = 'k'; else rec().chatOk = Date.now();   // doğum günü geçmemiş sayılır: sınırda kapalı kalır
+    Kit.eco.save(); showChat(i);
+  });
   Kit.on('ch-gonder', b => sendChat(+b.dataset.val));
-  Kit.on('ch-engel', b => { const f = friends()[+b.dataset.val], r = rec(); if (!f) return; r.blocked = r.blocked || []; const k = r.blocked.indexOf(f.code); if (k >= 0) r.blocked.splice(k, 1); else r.blocked.push(f.code); Kit.eco.save(); showChat(+b.dataset.val); });
+  Kit.on('ch-engel', b => { const f = friends()[+b.dataset.val], r = rec(); if (!f) return; r.blocked = r.blocked || []; const k = r.blocked.indexOf(f.code); if (k >= 0) r.blocked.splice(k, 1); else r.blocked.push(f.code); Kit.eco.save(); tazele(); showChat(+b.dataset.val); });
   Kit.on('ch-sikayet', b => {
     const i = +b.dataset.val, f = friends()[i], r = rec(); if (!f) return;
     (r.reports = r.reports || []).push({ code: f.code, t: Date.now(), last: (chats()[f.code] || []).filter(m => !m.m).slice(-5).map(m => m.x) }); if (r.reports.length > 20) r.reports.shift();
     Kit.eco.save();
     if (netOn()) { const last = r.reports[r.reports.length - 1].last; online(() => Kit.net.send({ t: 'report', who: f.code, from: myCode(), last: last })); }
-    showChat(i, netOn() ? tx('Şikayetin iletildi. İstersen bu kişiyi engelleyebilirsin.') : tx('Şikayetin kaydedildi; sunucu bağlı olmadığı için bu prototipte kimseye iletilmedi. İstersen bu kişiyi engelleyebilirsin.'));
+    showChat(i, netOn() ? tx('Şikayetin iletildi ve incelenecek. İstersen bu kişiyi engelleyebilirsin.') : tx('Şikayetin kaydedildi; sunucu bağlı olmadığı için bu prototipte kimseye iletilmedi. İstersen bu kişiyi engelleyebilirsin.'));
   });
   // Gelen mesaj: yalnız listedeki, engellenmemiş arkadaştan ve yalnız aboneyse kabul edilir.
   function onChat(m) {
@@ -332,6 +353,7 @@
   });
   Kit.on('ark-ara', b => {
     const f = friends()[+b.dataset.val]; if (!f || needSub()) return;
+    if (!rec().chatOk || rec().chatYas === 'k') { showChat(+b.dataset.val); return; }   // sesli görüşme de sohbet kuralları ve yaş sorusundan geçer
     if (blocked(f.code)) { showFriends(tx('Bu kişiyi engelledin.')); return; }
     if (!netOn() || !navigator.mediaDevices || !window.RTCPeerConnection) { showFriends(tx('Sesli görüşme için sunucu bağlantısı ve mikrofon gerekir; bu prototipte kapalıdır. Paketlenmiş uygulamada, sunucu adresi girilince çalışır.')); return; }
     if (RTC.state) { showFriends(tx('Süren bir görüşmen var.')); return; }
@@ -450,6 +472,7 @@
   X.baglan = function () {
     if (!Kit.net) return;
     Kit.net.on('chat', onChat); Kit.net.on('rtc', onRtc); Kit.net.on('gift', onGift);
+    Kit.net.on('kod', () => { rec().fcode = ''; myCode(); online(); });   // arkadaş kodu başka oyuncuda çıktı (çok seyrek): yeni kod
     if (netOn() && isSub() && E.p.kmax >= FR_LEVEL()) online();   // üye, uygulama açıkken mesaj ve arama alır
   };
 })();

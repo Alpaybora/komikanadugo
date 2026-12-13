@@ -8,10 +8,16 @@
 // Adres config.js içindeki SERVER alanından da verilebilir.
 (function () {
   const URL = (typeof window.KIT_SERVER === 'string' && window.KIT_SERVER) || (window.GAMECFG && GAMECFG.SERVER) || '';
-  const N = Kit.net = { url: URL, enabled: !!URL, ws: null, ready: false, pid: '', token: '', name: '', rating: 0, after: null, tries: 0, retry: 0, waiting: false, handlers: {} };
+  // enabled: sunucu adresi var (arkadaş, sohbet, sesli görüşme, kayıt silme). mac: çevrimiçi maç ve izleme de açık. Sunucu yalnız sohbet
+  // ve satın alma doğrulaması için kurulduysa config.js içinde MAC: false verilir; maç ve izleme düğmeleri görünmez (çekirdek 16).
+  const N = Kit.net = { url: URL, enabled: !!URL, mac: !!URL && !(window.GAMECFG && GAMECFG.MAC === false), ws: null, ready: false, pid: '', token: '', name: '', rating: 0, after: null, tries: 0, retry: 0, waiting: false, handlers: {} };
   // Sunucunun hata kodları burada oyuncunun diline çevrilir.
   const ERR = { turn: tx('Sıra sende değil.'), move: tx('Kurallara aykırı hamle.'), over: tx('Maç bitti.'), room: tx('Bu kodla açık bir oda yok ya da oda sahibi ayrılmış.'),
-    busy: tx('Süren bir maçın var.'), rematch: tx('Rakip ayrılmış.'), nogame: tx('Süren maç yok.'), auth: tx('Kimlik doğrulanamadı, yeni bir kimlik oluşturuldu. Tekrar dene.'), version: tx('Uygulamayı güncellemen gerekiyor.') };
+    busy: tx('Süren bir maçın var.'), rematch: tx('Rakip ayrılmış.'), nogame: tx('Süren maç yok.'), auth: tx('Kimlik doğrulanamadı, yeni bir kimlik oluşturuldu. Tekrar dene.'), version: tx('Uygulamayı güncellemen gerekiyor.'),
+    // Sohbet ve sesli görüşme (sunucu/sohbet.js)
+    uye: tx('Kulüp üyeliğin sunucuda doğrulanamadı. Satın alımları geri yükleyip tekrar dene.'), engel: tx('Bu kişiye şu an mesaj gönderilemiyor. İkinizin de birbirini arkadaş listesine eklemiş olması gerekir.'),
+    icerik: tx('Mesaj gönderilmedi: bağlantı, telefon numarası, e-posta ve uygunsuz söz paylaşılamaz.'), hiz: tx('Çok hızlı yazıyorsun. Biraz bekleyip tekrar dene.'),
+    susturuldu: tx('Sohbetin şikayetler incelenene kadar kapatıldı.'), aliciuye: tx('Arkadaşının Kulüp üyeliği şu an sürmüyor; mesaj iletilemedi.'), ad: tx('Bu ad kullanılamıyor. Başka bir ad seç.'), yasak: tx('Kurallar çiğnendiği için sohbetin kapatıldı.'), kapali: tx('Çevrimiçi maç bu sürümde kapalı.') };
   const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => ((Math.random() * 16) | 0).toString(16));
   // Kimlik cihazda üretilir; sunucunun verdiği anahtarı bilmeyen başkasının kimliğini kullanamaz.
   (function () { const v = Kit.store.get('ag', null); if (v && typeof v.pid === 'string') { N.pid = v.pid; N.token = v.token || ''; N.name = v.name || ''; } if (!N.pid) N.pid = uuid(); })();
@@ -58,6 +64,7 @@
       case 'forgotten': N.token = ''; N.pid = uuid(); N.rating = 0; N.ready = false; Kit.store.del('ag'); Kit.store.del('cevrimici'); Kit.toast(tx('Çevrimiçi kaydın sunucudan silindi.'), 4500); return;
       case 'error':
         if (m.code === 'auth') { N.token = ''; N.pid = uuid(); Kit.store.del('ag'); }
+        if (m.code === 'kod') { emit('kod', m); return; }   // arkadaş kodu başka oyuncuda: ek.js yeni kod üretir, oyuncuya söylenmez
         if (N.waiting && ['room', 'busy', 'auth', 'version'].indexOf(m.code) >= 0) { N.waiting = false; Kit.closeDlg(); }
         Kit.toast(ERR[m.code] || m.msg || tx('Sunucu isteği reddetti.'), 4500); emit('error', m); return;
       default: return emit(m.t, m);   // oyunun kendi iletileri (Gulbaha: 'emote'); sunucunun bunları rakibe iletmesi gerekir

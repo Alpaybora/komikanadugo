@@ -3,6 +3,15 @@
   "appName": "Komikan",
   "webDir": "www",
   "backgroundColor": "#14182b",
-  "android": { "backgroundColor": "#14182b" },
-  "ios": { "backgroundColor": "#14182b", "contentInset": "never" }
+  "android": {
+    "backgroundColor": "#14182b",
+    "minWebViewVersion": 105
+  },
+  "ios": {
+    "backgroundColor": "#14182b",
+    "contentInset": "never"
+  },
+  "server": {
+    "errorPath": "kit/eski-webview.html"
+  }
 }

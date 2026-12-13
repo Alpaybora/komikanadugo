@@ -374,7 +374,7 @@
       + agKart()
       + '<div class="shop eksik">' + L.map(x => '<div class="it' + (x === yeter ? ' sec' : '') + '"><i class="inci big"></i><div class="tx"><b>' + x.p.name + ' · ' + x.p.inci + ' <i class="inci"></i></b><small>' + (x === yeter ? tx('Eksiğini kapatır') : x.p.inci < lack ? tx('Tek başına yetmez') : tx('Daha çok inci, daha uygun')) + '</small></div>'
         + '<button class="btn sm' + (x === yeter ? ' pri' : '') + '" data-act="eksik-al" data-val="' + x.i + '" type="button"' + (cd ? ' disabled' : '') + (x === yeter ? ' data-focus' : '') + '>' + tx('Satın al') + ' · ' + x.p.price + '</button></div>').join('') + '</div>'
-      + '<p class="note">' + (window.KIT_BILLING ? tx('Ödeme App Store ya da Google Play üzerinden yapılır.') : tx('Deneme modu: gerçek ödeme alınmaz, fiyatlar örnektir.')) + '</p>'
+      + '<p class="note">' + (window.KIT_BILLING ? (KIT_BILLING.magaza ? tx('Ödeme {0} üzerinden yapılır.', KIT_BILLING.magaza) : tx('Ödeme App Store ya da Google Play üzerinden yapılır.')) : tx('Deneme modu: gerçek ödeme alınmaz, fiyatlar örnektir.')) + '</p>'
       + '<div class="foot"><button class="btn" data-act="eksik-carsi" type="button">' + tx('Bedava inci yolları') + '</button><button class="btn" data-act="kapat" type="button">' + tx('Vazgeç') + '</button></div>', 'eksik');
   }
   // Oyun Ağı önce (kullanıcı, 29 Kasım 2026): inci yetmeyince ilk yol başka oyunlarımızı kurmak; ödülü alınmamış oyun yoksa günün büyük görevi.

@@ -512,6 +512,7 @@ addLang("en", {
  "Tek başına yetmez": "Not enough on its own",
  "Daha çok inci, daha uygun": "More pearls, better value",
  "Ödeme App Store ya da Google Play üzerinden yapılır.": "Payment is made through the App Store or Google Play.",
+ "Ödeme {0} üzerinden yapılır.": "Payment is made through {0}.",
  "Bedava inci yolları": "Ways to get free pearls",
  "İnci eklendi, alışverişin tamamlandı.": "Pearls added; your purchase is complete.",
  "İnci eklendi. Kaldığın yerden sürdürebilirsin.": "Pearls added. You can carry on where you left off.",

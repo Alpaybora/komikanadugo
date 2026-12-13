@@ -161,5 +161,101 @@
   document.addEventListener('deviceready', initStore, false);
   if (document.readyState === 'complete') initAds(); else window.addEventListener('load', initAds);
 })();
+// ---------- Masaüstü (çekirdek 23, 13 Aralık 2026): Mac ve Windows ----------
+// Masaüstü sürümü Tauri kabuğudur (cekirdek/masaustu, disiplin/PLATFORMLAR.md). Capacitor yoktur; ödeme tauri-plugin-iap ile
+// Mac'te App Store (StoreKit 2, macOS 13+), Windows'ta Microsoft Store üzerinden yapılır. Ürün kimlikleri mobildekiyle aynıdır
+// (STORE.products; Mac, iPhone/iPad ile aynı App Store kaydını ve ürünleri paylaşır; Windows'ta Partner Center'daki eklentinin
+// "Ürün kimliği" aynı yazılır). Masaüstünde reklam yoktur; "Reklamsız oyun" satılmaz.
+// Mağazaya bağlanılamazsa (imzasız deneme paketi, mağaza dışı kurulum, eski macOS) KIT_BILLING hazır olmaz ve ürünler satıştan kalkar;
+// economy.js yayın sürümünde hiçbir şeyi bedava vermez (Kit.trialOK).
+// NOT: Gerçek Mac ve Windows'ta, mağaza sandbox hesabıyla sınanmadı; eklentinin kaynağına (0.9.1) göre yazıldı.
+(function () {
+  const T = window.__TAURI__;
+  if (!T || !T.core || (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) return;
+  const win = /Windows/i.test(navigator.userAgent);
+  window.KIT_MASAUSTU = win ? 'windows' : 'mac';
+  document.documentElement.classList.add('masaustu', 'masaustu-' + window.KIT_MASAUSTU);
+  // Dış bağlantılar (gizlilik, koşullar, puan ver) sistemin tarayıcısında açılır; kabuk içinde yeni pencere açılmaz.
+  const disari = u => T.core.invoke('plugin:opener|open_url', { url: String(u) }).catch(() => {});
+  const ac0 = window.open; window.open = function (u) { if (/^(https?|mailto):/i.test(String(u || ''))) { disari(u); return null; } return ac0 ? ac0.apply(window, arguments) : null; };
+  document.addEventListener('click', e => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (a && /^(https?|mailto):/i.test(a.href) && a.target !== '_self') { e.preventDefault(); disari(a.href); } }, true);
+
+  const cfg = window.GAMECFG && GAMECFG.STORE; if (!cfg) return;
+  const log = (...a) => { if (cfg.test) console.log('[masaustu]', ...a); };
+  const inv = (c, p) => T.core.invoke('plugin:iap|' + c, p ? { payload: p } : {});
+  const ids = Object.assign({}, cfg.products || {}, (cfg.masaustu && cfg.masaustu[window.KIT_MASAUSTU]) || {});   // ilerde Windows'a özel kimlik gerekirse STORE.masaustu.windows
+  const coreOf = sid => Object.keys(ids).find(k => ids[k] === sid);
+  const tur = p => p.sub ? 'subs' : 'inapp';
+  const tuketilen = p => !!(p.inci || p.cons);
+  let list = [], sahip = {}, hazir = false;
+  const islemler = () => { const r = Kit.eco.p.rec = Kit.eco.p.rec || {}; return (r.islem = r.islem || []); };
+  const isle = id => { if (!id) return; const L = islemler(); L.push(id); if (L.length > 200) L.splice(0, L.length - 200); };
+  const anahtar = pu => pu && (pu.orderId || pu.originalId || pu.purchaseToken) || '';
+  // Mağazanın verdiği alımı teslim eder: aynı işlem iki kez verilmez; Windows'ta tüketilen ürün teslimden sonra "tüketildi" bildirilir.
+  function teslim(pu, verilecek) {
+    const p = list.find(q => ids[q.id] === pu.productId); if (!p) return false;
+    const k = anahtar(pu); if (k && islemler().indexOf(k) >= 0) return false;
+    if (pu.purchaseState !== 0) return false;   // 0 = satın alındı
+    if (verilecek) verilecek(true); else if (!p.sub) Kit.eco.grant(p);
+    isle(k); Kit.eco.save();
+    if (win && tuketilen(p) && pu.purchaseToken) inv('consume_purchase', { purchaseToken: pu.purchaseToken }).catch(e => log('tüketim bildirilemedi', e));
+    return true;
+  }
+  const bekleyen = {};
+  async function kur() {
+    if (typeof Kit === 'undefined' || !Kit.eco || !Kit.eco.cfg) { setTimeout(kur, 400); return; }
+    list = Kit.eco.cfg.products.filter(p => ids[p.id] && !p.noAds);
+    Kit.eco.cfg.products.forEach(p => { if (p.noAds || !ids[p.id]) p.satista = false; });   // masaüstünde reklam yok; mağaza kimliği olmayan ürün satılmaz
+    try {
+      const fiyat = {};
+      for (const t of ['inapp', 'subs']) {
+        const L = list.filter(p => tur(p) === t); if (!L.length) continue;
+        const r = await inv('get_products', { productIds: L.map(p => ids[p.id]), productType: t });
+        ((r && r.products) || []).forEach(sp => { fiyat[sp.productId] = sp.formattedPrice || (sp.subscriptionOfferDetails && sp.subscriptionOfferDetails[0] && sp.subscriptionOfferDetails[0].pricingPhases[0] && sp.subscriptionOfferDetails[0].pricingPhases[0].formattedPrice) || ''; });
+      }
+      list.forEach(p => { const f = fiyat[ids[p.id]]; p.satista = f !== undefined; if (f) p.price = f; });
+      hazir = window.KIT_BILLING.hazir = true;
+      T.core.addPluginListener && T.core.addPluginListener('iap', 'purchaseUpdated', pu => {   // sonradan onaylanan alım (Ask to Buy), açılışta bekleyen işlem
+        const f = bekleyen[pu.productId]; if (f) delete bekleyen[pu.productId];
+        if (teslim(pu, f)) Kit.shell.render();
+      }).catch(() => {});
+      aboneSenk();
+    } catch (e) { log('mağazaya bağlanılamadı', e); list.forEach(p => { p.satista = false; }); window.KIT_BILLING.hazir = true; }
+    if (Kit.shell && Kit.shell.render) Kit.shell.render();
+  }
+  // Abonelik: açılışta mağazaya sorulur; sürüyorsa verilir, bitmişse düşürülür (mobildeki syncSubs gibi).
+  async function aboneSenk() {
+    const subs = list.filter(p => p.sub); if (!subs.length) return;
+    let on = null;
+    for (const p of subs) { try { const s = await inv('get_product_status', { productId: ids[p.id], productType: 'subs' }); if (s && s.isOwned && (!s.expirationTime || s.expirationTime > Date.now())) { on = p; break; } } catch (e) {} }
+    if (on) Kit.eco.grant(on); else if (Kit.eco.revoke) Kit.eco.revoke(subs[0]);
+  }
+  window.KIT_BILLING = {
+    hazir: false,
+    magaza: win ? 'Microsoft Store' : 'App Store',
+    purchase(pr) {
+      const sid = ids[pr.id];
+      if (!hazir || !sid || pr.satista === false) { Kit.toast(tx('Mağazaya ulaşılamadı. Biraz sonra tekrar dene.'), 4000); return Promise.resolve(false); }
+      return new Promise(done => {
+        bekleyen[sid] = done;
+        inv('purchase', { productId: sid, productType: tur(pr), appAccountToken: undefined }).then(pu => {
+          if (!pu || pu.purchaseState === 2) { Kit.toast(tx('Ödemen onay bekliyor. Onaylanınca ürün kendiliğinden eklenir.'), 5000); return; }   // 2 = bekliyor
+          if (!teslim(pu, done)) { delete bekleyen[sid]; done(false); }
+          else delete bekleyen[sid];
+        }, e => {
+          const m = String(e || '');
+          if (/pending/i.test(m)) { Kit.toast(tx('Ödemen onay bekliyor. Onaylanınca ürün kendiliğinden eklenir.'), 5000); return; }
+          delete bekleyen[sid]; log('satın alma', m); done(false);
+        });
+      });
+    },
+    restore() {
+      if (!hazir) return Promise.resolve([]);
+      return Promise.all(['inapp', 'subs'].map(t => inv('restore_purchases', { productType: t }).then(r => (r && r.purchases) || [], () => [])))
+        .then(A => [].concat(...A).filter(pu => pu.purchaseState === 0).map(pu => coreOf(pu.productId)).filter(Boolean));
+    }
+  };
+  if (document.readyState === 'complete') kur(); else window.addEventListener('load', kur);
+})();
 // Tintema belgesindeki bağlantı adları (CINTEMANI_ADS, CINTEMANI_BILLING, CINTEMANI_TRACK) bu çekirdeğin adlarına (KIT_*) bağlanır; iki ad aynı nesneyi gösterir.
 ['ADS', 'BILLING', 'TRACK'].forEach(k => { try { Object.defineProperty(window, 'CINTEMANI_' + k, { get: () => window['KIT_' + k], configurable: true }); } catch (e) {} });

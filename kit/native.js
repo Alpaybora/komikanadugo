@@ -80,7 +80,9 @@
     // Abonelik (p.sub): her açılışta ve makbuz güncellendiğinde mağazaya sorulur; sürüyorsa uzatılır, bitmişse düşürülür.
     // Sunucu varsa abonelik orada da makbuzdan doğrulanır; sohbet ve sesli görüşme izni sunucunun kaydına bakar (sunucu/).
     // Birden çok süre (1, 6, 12 ay) tek üyeliktir: biri sürüyorsa üyelik uzatılır, hiçbiri sürmüyorsa düşürülür.
-    const syncSubs = () => { const subs = list.filter(p => p.sub), on = subs.find(p => store.owned(cfg.products[p.id])); if (on) Kit.eco.grant(on); else if (subs.length && Kit.eco.revoke) Kit.eco.revoke(subs[0]); };
+    // Abonelik grupları (çekirdek 38): Kulüp (grup yok) ve maç sohbeti (grup 'sohbet') ayrı ayrı eşlenir.
+    const gruplar = () => { const G = {}; list.filter(p => p.sub).forEach(p => { const g = p.grup || 'kulup'; (G[g] = G[g] || []).push(p); }); return Object.values(G); };
+    const syncSubs = () => gruplar().forEach(subs => { const on = subs.find(p => store.owned(cfg.products[p.id])); if (on) Kit.eco.grant(on); else if (Kit.eco.revoke) Kit.eco.revoke(subs[0]); });
     store.when().receiptsReady(syncSubs).receiptUpdated(syncSubs);
     // Satıştaki ürünler (çekirdek 2, 6 Aralık 2026; App Store 2.1): mağazadan teklifi gelmeyen ürün (App Store Connect / Play Console'da
     // açılmamış ya da onaylanmamış) satıştan kalkar; düğmesi ve satırı gizlenir. Eşlemesi olmayan çekirdek ürünü de satılmaz.
@@ -225,10 +227,12 @@
   }
   // Abonelik: açılışta mağazaya sorulur; sürüyorsa verilir, bitmişse düşürülür (mobildeki syncSubs gibi).
   async function aboneSenk() {
-    const subs = list.filter(p => p.sub); if (!subs.length) return;
-    let on = null;
-    for (const p of subs) { try { const s = await inv('get_product_status', { productId: ids[p.id], productType: 'subs' }); if (s && s.isOwned && (!s.expirationTime || s.expirationTime > Date.now())) { on = p; break; } } catch (e) {} }
-    if (on) Kit.eco.grant(on); else if (Kit.eco.revoke) Kit.eco.revoke(subs[0]);
+    const G = {}; list.filter(p => p.sub).forEach(p => { const g = p.grup || 'kulup'; (G[g] = G[g] || []).push(p); });
+    for (const subs of Object.values(G)) {
+      let on = null;
+      for (const p of subs) { try { const s = await inv('get_product_status', { productId: ids[p.id], productType: 'subs' }); if (s && s.isOwned && (!s.expirationTime || s.expirationTime > Date.now())) { on = p; break; } } catch (e) {} }
+      if (on) Kit.eco.grant(on); else if (Kit.eco.revoke) Kit.eco.revoke(subs[0]);
+    }
   }
   window.KIT_BILLING = {
     hazir: false,

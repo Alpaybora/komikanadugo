@@ -167,5 +167,60 @@ bak(tut === top, 'whyNot yasal hamlelerle tutarlı (' + tut + '/' + top + ')');
   bak(fs.existsSync(path.join(kok, 'TELIF.md')) && fs.existsSync(path.join(kok, 'docs/komikan.md')), 'TELIF.md ve docs/komikan.md var');
 }
 
+// Ayrılmış oyuncu adları (çekirdek kit/shell.js kuralı bu oyunda da geçerli)
+{
+  const kab = fs.readFileSync(path.join(kok, 'kit/shell.js'), 'utf8').split('\n');
+  const al = re => kab.find(l => re.test(l));
+  const Kit = { store: { get: () => '' } };
+  const kod = [/const AYRIK =/, /const AHARF =/, /const aYalin =/, /\.map\(c => \(c === '1'/, /Kit\.adAyrik =/, /const adIzinli =/, /Kit\.adTemiz =/].map(al);
+  bak(kod.every(Boolean), 'ayrılmış ad kuralı çekirdekte bulundu');
+  new Function('Kit', kod.join('\n'))(Kit);
+  ['Alpaybora', 'ALPAYBORA', 'Neslihan', 'Boran Semi', 'boransemi', 'Süleyman', 'SULEYMAN', 'b0ran semi', 'Alpay Bora', 'neslihann'].forEach(a => bak(Kit.adTemiz(a) === '', 'ayrılmış ad engellenir: ' + a));
+  ['Ayşe', 'Can', 'Bora', 'Selin', 'Mehmet'].forEach(a => bak(Kit.adTemiz(a) === a, 'sıradan ad kabul edilir: ' + a));
+}
+
+// İlk açılışta eğitim: kısa tur, ardından dersler; menüden yeniden açılır
+{
+  const oyun = fs.readFileSync(path.join(kok, 'game/game.js'), 'utf8'), kab = fs.readFileSync(path.join(kok, 'kit/shell.js'), 'utf8'), ayar = fs.readFileSync(path.join(kok, 'config.js'), 'utf8');
+  bak(/first && GAME\.tour && !CFG\.NO_TOUR\) \{[^}]*showTour\(0\)/.test(kab) && /'tur-bitti'[^\n]*GAME\.lessons\(\)/.test(kab), 'ilk açılışta tur, ardından dersler başlar');
+  bak(/\btour: \[/.test(oyun) && /lessons: \(\) => \{ if \(!rec\(\)\.okul\) lessonGame/.test(oyun) && !/NO_TOUR\s*:\s*true/.test(ayar), 'Komikan turu ve dersleri tanımlı, tur kapatılmamış');
+  bak(/id: 'egitim'/.test(oyun) && /lessonGame\(0\)/.test(oyun), 'eğitim oyun içinden yeniden açılır');
+}
+
+// Arka plandan dönüş: yarım oyun JSON'a yazılıp okununca aynı yerden aynı biçimde sürer
+{
+  let ayni = 0, n = 0;
+  for (let t = 0; t < 40; t++) {
+    let rnd = 7 + t * 31; const r = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+    const g = R.create({ mode: 'ai', stage: R.STAGES[1 + (t % 12)] });
+    for (let a = 0; a < 5 + t && !g.done; a++) { const ms = g.st.turn === 'H' ? R.huntMoves(g.st) : R.dogMoves(g.st); oyna(g, ms[(r() * ms.length) | 0]); }
+    if (g.done) continue; n++;
+    const h = JSON.parse(JSON.stringify(g)); let r1 = 99 + t, r2 = r1; const ra = () => (r1 = (r1 * 16807) % 2147483647) / 2147483647, rb = () => (r2 = (r2 * 16807) % 2147483647) / 2147483647;
+    for (let a = 0; a < 30 && !g.done; a++) { oyna(g, R.aiMove(g, ra)); oyna(h, R.aiMove(h, rb)); }
+    if (R.valid(h) && JSON.stringify(g) === JSON.stringify(h)) ayni++;
+  }
+  bak(n > 20 && ayni === n, 'kaydedilip açılan oyun aynı sürer (' + ayni + '/' + n + ')');
+}
+
+// Seviyeler zorlaşır: aynı rakibe karşı üst seviye daha iyi oynar (köpek ve puma tarafı ayrı ölçülür)
+{
+  const tur = (D, H, tohum) => {
+    const g = R.create({ mode: 'ai', stage: R.STAGES[1] }); let rnd = tohum; const r = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+    for (let a = 0; a < 400 && !g.done && g.round === 0; a++) { const st = g.st.turn === 'D' ? D : H; g.depth = st.depth; g.slip = st.slip; oyna(g, R.aiMove(g, r)); }
+    return g.rw ? g.rw.side : '?';
+  };
+  const puma = (D, H) => { let w = 0; for (let i = 0; i < 8; i++) if (tur(R.STAGES[D], R.STAGES[H], 500 + i * 13) === 'H') w++; return w; };
+  const zayifKopek = puma(1, 6), gucluKopek = puma(9, 6), zayifPuma = puma(6, 1), gucluPuma = puma(6, 9);
+  bak(gucluKopek < zayifKopek, 'üst seviye köpekler pumayı daha çok durdurur (puma ' + zayifKopek + '/8 → ' + gucluKopek + '/8)');
+  bak(gucluPuma > zayifPuma, 'üst seviye puma daha çok kazanır (' + zayifPuma + '/8 → ' + gucluPuma + '/8)');
+  bak(R.STAGES.slice(2).every((x, i) => x.fee > R.STAGES[i + 1].fee), 'seviye girişleri sırayla artar');
+}
+
+// Zarsız oyun: oyunun kendi metinlerinde "zar" sözcüğü yok, taşın adı Pul/Taş
+{
+  const oyunM = ['game/game.js', 'game/logic.js'].map(f => fs.readFileSync(path.join(kok, f), 'utf8').replace(/\/\/.*$/mg, '')).join('\n');
+  bak(!/\bzar(lar|ı|a|da)?\b/i.test(oyunM), 'oyun metinlerinde "zar" sözcüğü yok');
+}
+
 console.log('Komikan kural sınaması: ' + ok + ' geçti' + (bad ? ', ' + bad + ' HATA' : ''));
 process.exit(bad ? 1 : 0);

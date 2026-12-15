@@ -43,7 +43,17 @@ Geliştirici: Alpaybora · Aşama: 5 (kurallar, eğitim, seviyeler, rakip ve aç
 
 ## Durum
 - Yapıldı (15 Aralık 2026): Adugo çıkarıldı; geçersiz hamle açıklamaları; Zor ve Usta'da kısa ipucu; 3B açılış ve Alpaybora imzası; ortak çekirdek 40'a güncellendi (ayrılmış oyuncu adları dahil); TELIF.md ve bu belge; testler 1000 rastgele oyun ve rakip hamle süresiyle genişledi.
-- Kalan: tarayıcıda ve cihazda deneme (açılış dahil), mağaza görselleri ve tanıtım metinleri, yayın kontrolleri.
 - 15 Aralık 2026 (kullanıcı kararı): "Kumarhane masası" tahtası çıkarıldı; seçili eski kayıt varsayılan tahtaya döner.
+- 15 Aralık 2026, yol haritası denetimi (`npm test`: 79 kural + 30 açılış sınaması + çekirdek denetimi):
+  - Açılış kamerası her ekranda tahtanın dört köşesini gösterir (390x844, 320x568, 768x1024, 844x390, 1280x720 sınandı; `tools/giris-test.mjs`, tarayıcısız sahne sınaması).
+  - Açılış takılırsa ya da çizim düşerse en geç 8,9 sn'de kapanır; yüklenirken dokunulursa hiç başlamaz; sahne kurulurken hata çıkarsa WebGL bağlamı bırakılır. Telefonda piksel oranı en çok 1,5, gölge daha ucuz.
+  - Ayrılmış adlar (Alpaybora, Neslihan, Boran Semi, Süleyman; büyük harf, Türkçe harf ve rakamla yazımı dahil) engellenir, sıradan adlar kabul edilir.
+  - İlk açılışta kısa tur, ardından 8 ders başlar; eğitim oyun içinden yeniden açılır.
+  - Kaydedilip açılan yarım oyun aynı yerden aynı biçimde sürer.
+  - Üst seviye rakip aynı rakibe karşı daha iyi oynar (köpek ve puma tarafı ayrı ölçülür); en zor rakibin en uzun hamlesi ≈40 ms.
+  - Oyunun kendi metinlerinde "zar" sözcüğü yok ("Oyunda şans yoktur" olarak değişti).
+  - Android (API 36) ve iOS (iOS 27 SDK) derleme ayarları com.alpaybora.komikan ile tutarlı; `www` derlemesi açılışı ve Three.js'i içeriyor.
+- Kalan (kullanıcının): telefonda deneme (açılış, eğitim, 30 dakika oyun), 3 yeni oyuncunun eğitimi yardımsız bitirmesi, 5 oyunluk eğlence denemesi.
+- Kalan (genel güncellemelerle, en sonda): mağaza görselleri ve metinleri, reklam ve ödeme, yayın kontrolleri. Çekirdekte zarsız oyunlar için profildeki "Zar istatistiği" düğmesi gizlenmeli (kit/ek.js, ortak dosya).
 - Bilinen hata: yok.
 - Sıradaki tek adım: oyunu telefonda açıp açılışı ve eğitimi denemek.

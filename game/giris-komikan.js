@@ -8,17 +8,27 @@
 // WebGL yoksa hata atar; çağıran sabit simgeye düşer.
 import * as THREE from './3b/three.module.min.js';
 
+// Sahne kurulurken hata çıkarsa WebGL bağlamı bırakılır ve tuval kaldırılır (Android WebView'da canlı bağlam sayısı sınırlı), sonra hata çağırana gider.
 export function oynat(host, o = {}) {
+  const ic = {};
+  try { return sahne(host, o, ic); } catch (e) {
+    if (ic.r) { try { ic.r.dispose(); ic.r.forceContextLoss(); } catch (_) {} ic.r.domElement.remove(); }
+    throw e;
+  }
+}
+
+function sahne(host, o, ic) {
   const sure = o.sure || 7400;
-  const MOBIL = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || Math.min(innerWidth, innerHeight) < 600;
+  const MOBIL = (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) || Math.min(innerWidth, innerHeight) < 600;
 
   // ---------- Çizici ----------
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  ic.r = renderer;
   if (!renderer.getContext()) throw new Error('webgl yok');
   let W = Math.max(2, host.clientWidth || innerWidth), H = Math.max(2, host.clientHeight || innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOBIL ? 2 : 2.5, Math.sqrt(4.5e6 / (W * H))));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOBIL ? 1.5 : 2.5, Math.sqrt(4.5e6 / (W * H))));
   renderer.setSize(W, H);
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = MOBIL ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // telefonda yumuşak gölge pahalı
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; host.appendChild(cv);
@@ -121,8 +131,23 @@ export function oynat(host, o = {}) {
   const kayan = (p, A, B, t, h) => { p.position.set(ara(A.x, B.x, t), (h || 0) * Math.sin(Math.PI * t), ara(A.z, B.z, t)); };
   const P0 = yer('2,-2'), P1 = yer('2,2'), P2 = yer('1,1'), P3 = yer('1,3');
   const avKopek = kopekler[DIZ.indexOf('1,3')], avYer = yer('1,2');
-  const kamA = new THREE.Vector3(0.6, 1.1, 12.5), kamB = new THREE.Vector3(-3.2, 4.2, 7.6), kamC = new THREE.Vector3(0, W < H ? 10.8 : 8.6, W < H ? 4.4 : 5.2);
-  const bak = new THREE.Vector3();
+  const KA = new THREE.Vector3(0.6, 1.1, 12.5), KB = new THREE.Vector3(-3.2, 4.2, 7.6), kamA = new THREE.Vector3(), kamB = new THREE.Vector3(), kamC = new THREE.Vector3();
+  const bak = new THREE.Vector3(), HEDEF = new THREE.Vector3(0, 0, 0.2);
+  // Son kare: kamera, tahtanın dört köşesi ekrana sığacak (altta ad ve "Geliştirici" yazısına yer kalacak) uzaklığa çekilir.
+  // Dar (dik) ekranda baştaki iki kamera da aynı oranda geri çekilir; böylece her ekran oranında tahta kadrajda kalır.
+  function kadrajla() {
+    const dik = W < H, yon = new THREE.Vector3(0, dik ? 1 : 0.86, dik ? 0.42 : 0.6).normalize(), alt = dik ? -0.5 : -0.45, q = new THREE.Vector3();
+    const KOSE = [[-TW, TZ0], [TW, TZ0], [-TW, TZ1], [TW, TZ1]];
+    let d = 6;
+    for (; d < 40; d += 0.25) {
+      camera.position.copy(yon).multiplyScalar(d).add(HEDEF); camera.lookAt(HEDEF); camera.updateMatrixWorld();
+      if (KOSE.every(([x, z]) => { q.set(x, 0.1, z).project(camera); return Math.abs(q.x) <= 0.92 && q.y <= 0.9 && q.y >= alt; })) break;
+    }
+    kamC.copy(camera.position);
+    const k = Math.min(2.2, Math.max(1, d / (dik ? 11.6 : 9.95)));
+    kamA.copy(KA).multiplyScalar(k); kamB.copy(KB).multiplyScalar(k);
+  }
+  kadrajla();
   let t0 = 0, raf = 0, durdu = false, cikti = false, bitti;
   const son = new Promise(r => (bitti = r));
 
@@ -131,7 +156,7 @@ export function oynat(host, o = {}) {
     // Kamera: alçaktan yaklaşır (0–3,2), yana döner ve yükselir (3,2–6,4)
     const k1 = yum(t / 3.2), k2 = yum((t - 3.2) / 3.2);
     camera.position.copy(kamA).lerp(kamB, k1).lerp(kamC, k2);
-    bak.set(0, 0, ara(0.6, 0.2, k2)); camera.lookAt(bak);
+    bak.set(0, 0, ara(0.6, HEDEF.z, k2)); camera.lookAt(bak);
     yildiz.material.opacity = 0.35 + 0.45 * (1 - k2);
     // Köpekler gökten iner (sırayla)
     kopekler.forEach(g => { const d = g.userData, u = (t - d.gecikme) / 0.55; if (u < 0) { g.visible = false; return; } g.visible = true; const e = cik(u); g.position.set(d.ev.x, (1 - e) * 4.5 + (u > 1 && u < 1.25 ? Math.sin((u - 1) * Math.PI * 4) * 0.03 : 0), d.ev.z); g.rotation.y = (1 - e) * 2.5; });
@@ -158,17 +183,19 @@ export function oynat(host, o = {}) {
   function kare(now) {
     if (durdu) return;
     if (!t0) t0 = now;
-    const ms = now - t0; ciz(Math.min(ms, sure));
+    const ms = now - t0;
+    try { ciz(Math.min(ms, sure)); } catch (e) { temizle(); if (!cikti && o.cikis) { cikti = true; o.cikis(); } bitti(); return; }   // çizim düşerse açılış kapanır, oyun açılır
     if (!cikti && ms >= sure - (o.cikisMs || 700)) { cikti = true; if (o.cikis) o.cikis(); }
     if (ms >= sure) { temizle(); bitti(); return; }
     raf = requestAnimationFrame(kare);
   }
-  function boyut() { W = Math.max(2, host.clientWidth || innerWidth); H = Math.max(2, host.clientHeight || innerHeight); renderer.setSize(W, H); camera.aspect = W / H; camera.fov = W < H ? 56 : 40; camera.updateProjectionMatrix(); }
+  function boyut() { W = Math.max(2, host.clientWidth || innerWidth); H = Math.max(2, host.clientHeight || innerHeight); renderer.setSize(W, H); camera.aspect = W / H; camera.fov = W < H ? 56 : 40; camera.updateProjectionMatrix(); kadrajla(); }
   window.addEventListener('resize', boyut);
   function temizle() {
     durdu = true; cancelAnimationFrame(raf); window.removeEventListener('resize', boyut);
     scene.traverse(n => { if (n.geometry) n.geometry.dispose(); const m = n.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { if (x.map) x.map.dispose(); x.dispose(); }); });
     if (scene.background && scene.background.dispose) scene.background.dispose();
+    if (gunes.shadow.map) gunes.shadow.dispose();
     renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) {} cv.remove();
   }
   ciz(0); raf = requestAnimationFrame(kare);

@@ -266,17 +266,21 @@
   function acilis() {
     if (document.getElementById('kmkSplash')) return;
     const sp = document.createElement('div'); sp.id = 'kmkSplash'; sp.setAttribute('aria-hidden', 'true');
-    sp.innerHTML = '<div class="sk"></div><div class="yz"><b>' + esc(String(GAME.name).toLocaleUpperCase('tr')) + '</b><small>' + tx('And dağlarında puma ile köpekler') + '</small></div><p class="dev">' + tx('Geliştirici') + ' <b>Alpaybora</b></p>';
+    sp.innerHTML = '<div class="sk"></div><div class="yz"><b>' + esc(String(window.GAME.name).toLocaleUpperCase('tr')) + '</b><small>' + tx('And dağlarında puma ile köpekler') + '</small></div><p class="dev">' + tx('Geliştirici') + ' <b>Alpaybora</b></p>';
     document.body.appendChild(sp);
     const sk = sp.firstChild; let kapandi = false;
     const kapat = ms => { if (kapandi) return; kapandi = true; sp.classList.add('out'); setTimeout(() => sp.remove(), ms || 700); };
     const sabit = () => { sp.classList.add('sabit'); sk.innerHTML = '<img src="icon.svg" alt="">'; setTimeout(() => kapat(), Kit.calm() ? 900 : 1600); };
-    sp.addEventListener('pointerdown', () => { if (sp.classList.contains('sabit')) kapat(400); });
+    let atla = false;   // sahne yüklenirken dokunulursa açılış hiç başlamaz
+    sp.addEventListener('pointerdown', () => { atla = true; if (sp.classList.contains('sabit')) kapat(400); });
     if (Kit.calm()) { sabit(); return; }
     const sv = ((document.querySelector('script[src*="game/game.js"]') || {}).src || '').split('v=')[1] || '1';
     import(new URL('game/giris-komikan.js?v=' + sv, document.baseURI).href).then(m => {
+      if (atla) { kapat(300); return; }
       const a = m.oynat(sk, { sure: 7400, cikis: () => kapat(800) });
-      a.son.then(() => kapat(50));
+      sp.classList.add('oyna');   // yazının zamanlaması 3B sahneyle birlikte başlar
+      const bekci = setTimeout(() => { kapat(); a.dur(); }, 7400 + 1500);   // sahne takılırsa açılış oyunun önünde kalmaz
+      a.son.then(() => { clearTimeout(bekci); kapat(50); });
       sp.addEventListener('pointerdown', () => { kapat(500); setTimeout(() => a.dur(), 520); });
     }).catch(() => sabit());
   }
@@ -420,7 +424,7 @@
         + '</li><li>' + tx('50 tur boyunca yakalama olmazsa raunt berabere biter.')
         + '</li><li>' + tx('Maç raunt raunt oynanır, her rauntta taraflar değişir; ilk rauntta sen köpeklersin. Basit ligde tek raunt, öteki liglerde 2 raunt kazanan maçı alır.')
         + '</li></ul><h3>' + tx('Yıldızlar ve rakip') + '</h3><ul class="rl"><li>' + tx('Her seviyede üç yıldız vardır: maçı kazan; hiç raunt vermeden kazan; köpeklerken en çok 2 köpek kaybet. Her yeni yıldız 1 inci verir.')
-        + '</li><li>' + tx('Rakibin gücü her seviyede sabittir; sen kazandıkça ya da kaybettikçe gizlice değişmez. Oyunda zar ve şans yoktur.')
+        + '</li><li>' + tx('Rakibin gücü her seviyede sabittir; sen kazandıkça ya da kaybettikçe gizlice değişmez. Oyunda şans yoktur; sonucu yalnız hamleler belirler.')
         + '</li><li>' + tx('Süreli seviyelerde süre dolarsa rastgele bir hamle oynanır.') + '</li></ul><p class="note">' + tx('Komikan, Şili ve Arjantin\'deki Mapuche halkının av oyunudur; adı "hepsini yemek" demektir.') + '</p>';
     },
     tour: [

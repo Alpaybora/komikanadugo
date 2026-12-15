@@ -151,7 +151,7 @@ addLang('en', {
   "Maç raunt raunt oynanır, her rauntta taraflar değişir; ilk rauntta sen köpeklersin. Basit ligde tek raunt, öteki liglerde 2 raunt kazanan maçı alır.": "A match is played in rounds and sides switch every round; you are the dogs in the first round. In the Easy league one round decides; in the others the first to win 2 rounds takes the match.",
   "Yıldızlar ve rakip": "Stars and opponent",
   "Her seviyede üç yıldız vardır: maçı kazan; hiç raunt vermeden kazan; köpeklerken en çok 2 köpek kaybet. Her yeni yıldız 1 inci verir.": "Each level has three stars: win the match; win without losing a round; lose at most 2 dogs as the dogs. Each new star gives 1 pearl.",
-  "Rakibin gücü her seviyede sabittir; sen kazandıkça ya da kaybettikçe gizlice değişmez. Oyunda zar ve şans yoktur.": "The opponent's strength is fixed for each level; it never changes secretly as you win or lose. There are no dice or luck in this game.",
+  "Rakibin gücü her seviyede sabittir; sen kazandıkça ya da kaybettikçe gizlice değişmez. Oyunda şans yoktur; sonucu yalnız hamleler belirler.": "The opponent's strength is fixed for each level; it never changes secretly as you win or lose. There is no luck in this game; only the moves decide the result.",
   "Süreli seviyelerde süre dolarsa rastgele bir hamle oynanır.": "On timed levels a random move is played when time runs out.",
   "Puma ve köpekler": "Puma and dogs",
   "Tek puma bir köpek sürüsüne karşı. Taşlar çizgi boyunca bir adım gider; üçgen pumanın inidir.": "One puma against a pack of dogs. Pieces move one step along a line; the triangle is the puma's den.",

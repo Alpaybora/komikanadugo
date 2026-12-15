@@ -55,6 +55,7 @@
 #kmkSplash.sabit .sk img{width:min(46vw,46vh,240px);aspect-ratio:1;border-radius:22%;animation:kmkin .8s cubic-bezier(.2,1.4,.4,1)}
 #kmkSplash.sabit .yz b,#kmkSplash.sabit small,#kmkSplash.sabit .dev{animation-delay:.1s,.2s;animation-duration:.6s}
 #kmkSplash.sabit .dev{animation-delay:.25s}
+#kmkSplash:not(.oyna):not(.sabit) .yz b,#kmkSplash:not(.oyna):not(.sabit) small,#kmkSplash:not(.oyna):not(.sabit) .dev{animation-play-state:paused}
 #kmkSplash.out{opacity:0}
 @keyframes kmkyz{to{opacity:1;transform:none}}
 @keyframes kmkalt{to{opacity:.8}}

@@ -10,6 +10,9 @@ Komikan bir Alpaybora masa oyunudur. Bütün Alpaybora oyunlarının ortak dosya
 
 ## Komikan'a özel
 
+- Kural belgesi ve durum: `docs/komikan.md` (her oturum sonunda "Durum" güncellenir). Bu depoda yalnız Komikan vardır; Adugo ayrı uygulama olacak (15 Aralık 2026).
+- 3B açılış: `game/giris-komikan.js` (Three.js `game/3b/`, MIT). Açılışta "Geliştirici Alpaybora" yazar; oyunda ve belgelerde başka geliştirici adı geçmez.
+
 - Kurallar ve rakip: `game/logic.js` (Node'da da çalışır). Sınama: `npm test` (`tools/test.js` + ortak dosya denetimi).
 - Arayüz, eğitim (8 ders, oyunun başında), günün bulmacası, mağaza rafları: `game/game.js`. Metinler yalnız TR (kaynak) ve EN (`game/lang/en.js`); öteki diller en sona.
 - Oyun Ağı kataloğunda `gizli`: paket kimliği (`com.alpaybora.komikan`) kesinleşip yayına yaklaşınca `kit/alpaybora-network.js` ve `tools/ag_yerel.py` içinden masalar deposunda kaldırılır.

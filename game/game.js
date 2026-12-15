@@ -109,14 +109,26 @@
     const G = S.G; if (!G || ui.busy || G.dersOk || !S.myTurn() || (G.puz && G.done)) return;
     const s = G.st; ui.hint = null; ui.bad = -1;
     if (s.turn === 'D') {
-      if (s.dogs[i]) { ui.sel = ui.sel === i ? -1 : i; Kit.sfx('take'); S.render(); return; }
+      if (s.dogs[i]) { ui.sel = ui.sel === i ? -1 : i; Kit.sfx('take'); S.say(''); S.render(); return; }
       if (ui.sel >= 0 && R.legal(G, { f: ui.sel, t: i })) { human(G, { f: ui.sel, t: i }); return; }
-      if (ui.sel >= 0) { ui.bad = i; Kit.sfx('bad'); S.render(); }
-      return;
+      bad(G, i); return;
     }
     if (i === s.jag && G.chain) { human(G, { t: -1 }); return; }
     if (R.legal(G, { t: i })) { human(G, { t: i }); return; }
-    ui.bad = i; Kit.sfx('bad'); S.render();
+    bad(G, i);
+  }
+  // Geçersiz dokunuş: nokta kırmızı yanar ve nedeni yazılır (yol haritası: geçersiz hamlede açıklama).
+  function bad(G, i) {
+    const k = R.whyNot(G, ui.sel, i); if (!k) return;
+    const dog = G.st.turn === 'D', why = {
+      sec: tx('Önce bir köpek seç, sonra gideceği noktaya dokun.'),
+      dolu: tx('Orası dolu. Taşlar yalnız boş noktaya gider.'),
+      cizgi: tx('Bu iki nokta arasında çizgi yok. Taşlar yalnız çizgi boyunca gider.'),
+      atlamaz: tx('Köpekler atlayamaz; yalnız komşu noktaya bir adım gider.'),
+      bos: tx('Atlamak için arada bir köpek olmalı.'),
+      zincir: tx('Yalnız yeni bir yakalamayla sürdürebilirsin. Durmak için pumaya dokun.'),
+      uzak: dog ? tx('Köpek yalnız çizgiyle bağlı komşu noktaya bir adım gider.') : tx('Puma bir adım gider ya da bir köpeğin üstünden atlar.') }[k];
+    ui.bad = k === 'sec' ? -1 : i; Kit.sfx('bad'); S.say('', why); S.render();
   }
   function human(G, m) {
     if (!G.chain && G.ders == null) { G.hist = G.hist || []; G.hist.push(R.snap(G)); if (G.hist.length > 60) G.hist.shift(); }
@@ -145,7 +157,7 @@
     { ad: tx('Zincirleme yakalama'), metin: tx('Atladıktan sonra yeni bir yakalama varsa puma aynı hamlede sürdürebilir. İki köpeği birden yakala.'), gorev: tx('İki köpeği tek hamlede yakala.'), yanlis: tx('Bir köpekte durdun. İkinci atlayışı da yap.'), sonuc: tx('İki köpek tek hamlede! Durmak istersen pumaya dokunursun.') },
     { ad: tx('Arkasını kapat'), metin: tx('Köpeklerin sırrı: arkası dolu olan köpek yakalanamaz. Tehlikedeki köpeğin arkasındaki boşluğa başka bir köpek getir.'), gorev: tx('Tehlikedeki köpeği koru.'), yanlis: tx('Puma hâlâ bir köpeği yakalayabilir. Arkasını doldur.'), sonuc: tx('Köpekler birbirine yaslanarak korunur.') },
     { ad: tx('Kapana kıstır'), metin: tx('Puma hiçbir yere gidemezse köpekler kazanır. Pumanın son kaçış yolunu kapat.'), gorev: tx('Pumayı kıstır.'), yanlis: tx('Pumanın hâlâ bir yolu var. Tekrar dene.'), sonuc: tx('Puma kıstırıldı: köpekler kazandı!') },
-    { ad: tx('Kim kazanır?'), metin: tx('Puma 5 köpek yakalarsa kazanır. Köpekler pumayı kıstırırsa kazanır. Komikan tahtasında köpekler üçgendeki 6 noktayı doldurursa da kazanır. Komikan 12, Adugo 14 köpekle oynanır; her rauntta puma başlar ve taraflar değişir.'), sonuc: tx('Hazırsın. Önce alıştırmada dene: rakip acemi, ipucu ve geri alma bedava.') }];
+    { ad: tx('Kim kazanır?'), metin: tx('Puma 5 köpek yakalarsa kazanır. Köpekler pumayı kıstırırsa ya da üçgendeki 6 noktayı doldurursa kazanır. 12 köpekle oynanır; her rauntta puma başlar ve taraflar değişir.'), sonuc: tx('Hazırsın. Önce alıştırmada dene: rakip acemi, ipucu ve geri alma bedava.') }];
   function lessonGame(i) {
     const d = DERS[i]; if (!d) { lessonEnd(); return; }
     Kit.gen++; clearTimeout(aiT); ui.sel = -1; ui.hint = null; ui.busy = false;
@@ -181,7 +193,7 @@
   const dayNo = () => +Kit.today().replace(/-/g, '');
   function puzzleG() {
     const z = R.puzzlePos(dayNo()), G = R.create({ mode: 'ai', stage: null });
-    Object.assign(G, { st: z.s, best: z.best, side: ['H', 'D'], puz: Kit.today(), marks: true, target: 1, k: 0, fee: 0, prize: 0, hist: [], mode: 'ai', variant: 'adugo' });
+    Object.assign(G, { st: z.s, best: z.best, side: ['H', 'D'], puz: Kit.today(), marks: true, target: 1, k: 0, fee: 0, prize: 0, hist: [], mode: 'ai', variant: 'komikan' });
     return G;
   }
   function puzzleEnd(G) {
@@ -246,6 +258,25 @@
     for (let i = 0; i < R.N; i++) if (st.dogs[i]) h += '<circle cx="' + sx(P[i].c) + '" cy="' + sy(P[i].r) + '" r="9" fill="#fbf6ec" stroke="#3a2a1a" stroke-width="1.5"/>';
     const J = P[st.jag]; h += '<circle cx="' + sx(J.c) + '" cy="' + sy(J.r) + '" r="11" fill="#d98a2b" stroke="#2a1608" stroke-width="2"/><circle cx="' + (sx(J.c) - 4) + '" cy="' + (sy(J.r) - 3) + '" r="2" fill="#2a1608"/><circle cx="' + (sx(J.c) + 4) + '" cy="' + (sy(J.r) - 3) + '" r="2" fill="#2a1608"/><circle cx="' + sx(J.c) + '" cy="' + (sy(J.r) + 4) + '" r="2" fill="#2a1608"/>';
     return h + '</svg>';
+  }
+  // Açılış (15 Aralık 2026): 3B "And dağlarında av" sahnesi (game/giris-komikan.js), ≈7,4 sn; dokununca geçilir.
+  // WebGL yoksa, yüklenemezse ya da "hareketi azalt" açıksa sabit simge gösterilir. Altında "Geliştirici Alpaybora" yazar.
+  function acilis() {
+    if (document.getElementById('kmkSplash')) return;
+    const sp = document.createElement('div'); sp.id = 'kmkSplash'; sp.setAttribute('aria-hidden', 'true');
+    sp.innerHTML = '<div class="sk"></div><div class="yz"><b>' + esc(String(GAME.name).toLocaleUpperCase('tr')) + '</b><small>' + tx('And dağlarında puma ile köpekler') + '</small></div><p class="dev">' + tx('Geliştirici') + ' <b>Alpaybora</b></p>';
+    document.body.appendChild(sp);
+    const sk = sp.firstChild; let kapandi = false;
+    const kapat = ms => { if (kapandi) return; kapandi = true; sp.classList.add('out'); setTimeout(() => sp.remove(), ms || 700); };
+    const sabit = () => { sp.classList.add('sabit'); sk.innerHTML = '<img src="icon.svg" alt="">'; setTimeout(() => kapat(), Kit.calm() ? 900 : 1600); };
+    sp.addEventListener('pointerdown', () => { if (sp.classList.contains('sabit')) kapat(400); });
+    if (Kit.calm()) { sabit(); return; }
+    const sv = ((document.querySelector('script[src*="game/game.js"]') || {}).src || '').split('v=')[1] || '1';
+    import(new URL('game/giris-komikan.js?v=' + sv, document.baseURI).href).then(m => {
+      const a = m.oynat(sk, { sure: 7400, cikis: () => kapat(800) });
+      a.son.then(() => kapat(50));
+      sp.addEventListener('pointerdown', () => { kapat(500); setTimeout(() => a.dur(), 520); });
+    }).catch(() => sabit());
   }
   const introArt = G => '<div class="intro-art kintro">' + mini(G.st, 150) + '</div>';
 
@@ -313,6 +344,7 @@
       svg = Kit.svgEl('svg', { id: 'board', viewBox: '0 0 480 660', preserveAspectRatio: 'xMidYMid meet', role: 'group', 'aria-label': tx('Oyun tahtası') }, $('#stage'));
       svg.addEventListener('click', e => { const c = e.target.closest('[data-cell]'); if (c) tap(+c.dataset.cell); });
       if (Kit.ek) Kit.ek.baglan();
+      acilis();
     },
     reset(G) { clearTimeout(aiT); ui.sel = -1; ui.hint = null; ui.busy = false; ui.bad = -1; if (!G.hist) G.hist = []; },
     render(G) { render(G); },
@@ -345,7 +377,7 @@
         const L = R.LIGS[ligOf(G)], free = !G.k || (Kit.vip && Kit.vip.ipucu(G));
         if (!free && !S.pay(L.hint)) return;
         const m = R.hint(G); Kit.sfx('take'); if (!m) return;
-        const full = G.marks !== false || !G.k;
+        const full = !G.k || (G.marks !== false && !L.kisaIpucu);
         if (G.st.turn === 'D') { ui.sel = m.from; ui.hint = full ? [m.from, m.to] : [m.from]; S.say(full ? tx('Halkalı köpeği halkalı noktaya sür.') : tx('Halkalı köpeği oynat.')); }
         else { ui.hint = full ? m.path.slice(0, 1) : [G.st.jag]; S.say(m.caps.length ? tx('Halkalı noktada yakalama var.') : tx('Halkalı nokta iyi bir adım.')); }
         S.render();
@@ -380,20 +412,20 @@
     share(G) { if (G.puz) return tx('{0} · Günün bulmacası {1}\n{2}', window.GAME.name, G.puz, starStr(G.stars || 0)); return tx('{0}\nRauntlar: {1} : {2} · Seviye {3}', window.GAME.name, G.players[0].score, G.players[1].score, G.k || '–'); },
     rules() {
       return '<ul class="rl"><li>' + tx('Tahta: 5×5 noktalı Alquerque ve bir kenarına eklenmiş üçgen (pumanın ini). Taşlar yalnız çizgiler boyunca, komşu noktaya bir adım gider.')
-        + '</li><li>' + tx('Bir yanda tek puma, öbür yanda köpekler: Komikan 12, Adugo 14 köpek. Her rauntta önce puma oynar.')
+        + '</li><li>' + tx('Bir yanda tek puma, öbür yanda 12 köpek. Her rauntta önce puma oynar.')
         + '</li><li>' + tx('Puma, yanındaki köpeğin üstünden arkasındaki boş noktaya atlayarak onu yakalar. Yeni yakalama varsa aynı hamlede sürdürebilir. Yakalamak zorunlu değildir. Köpekler atlayamaz.')
-        + '</li><li>' + tx('Puma 5 köpek yakalarsa rauntu alır. Köpekler pumayı kıpırdayamaz hâle getirirse rauntu alır. Komikan tahtasında köpekler üçgenin 6 noktasını doldurursa da kazanır.')
+        + '</li><li>' + tx('Puma 5 köpek yakalarsa rauntu alır. Köpekler pumayı kıpırdayamaz hâle getirirse ya da üçgenin 6 noktasını doldurursa rauntu alır.')
         + '</li><li>' + tx('50 tur boyunca yakalama olmazsa raunt berabere biter.')
         + '</li><li>' + tx('Maç raunt raunt oynanır, her rauntta taraflar değişir; ilk rauntta sen köpeklersin. Basit ligde tek raunt, öteki liglerde 2 raunt kazanan maçı alır.')
         + '</li></ul><h3>' + tx('Yıldızlar ve rakip') + '</h3><ul class="rl"><li>' + tx('Her seviyede üç yıldız vardır: maçı kazan; hiç raunt vermeden kazan; köpeklerken en çok 2 köpek kaybet. Her yeni yıldız 1 inci verir.')
         + '</li><li>' + tx('Rakibin gücü her seviyede sabittir; sen kazandıkça ya da kaybettikçe gizlice değişmez. Oyunda zar ve şans yoktur.')
-        + '</li><li>' + tx('Süreli seviyelerde süre dolarsa rastgele bir hamle oynanır.') + '</li></ul><p class="note">' + tx('Komikan, Şili ve Arjantin\'deki Mapuche halkının av oyunudur; adı "hepsini yemek" demektir. Brezilya\'da Bororo halkı aynı oyunu Adugo (jaguar ve köpekler) adıyla oynar.') + '</p>';
+        + '</li><li>' + tx('Süreli seviyelerde süre dolarsa rastgele bir hamle oynanır.') + '</li></ul><p class="note">' + tx('Komikan, Şili ve Arjantin\'deki Mapuche halkının av oyunudur; adı "hepsini yemek" demektir.') + '</p>';
     },
     tour: [
       [tx('Puma ve köpekler'), mini(R.startPos('komikan')), tx('Tek puma bir köpek sürüsüne karşı. Taşlar çizgi boyunca bir adım gider; üçgen pumanın inidir.')],
       [tx('Atla ve yakala'), mini(R.pos('2,2', ['2,1', '1,2', '3,3', '0,4'], 'H')), tx('Puma yanındaki köpeğin üstünden boş noktaya atlayarak onu yakalar; yeni yakalama varsa sürdürür. 5 köpek yakalayan puma kazanır.')],
       [tx('Kıstır'), mini(R.pos('0,-2', ['1,-1', '2,0', '2,-2', '4,-2'], 'H')), tx('Köpekler birbirine yaslanarak korunur ve pumayı kıpırdayamaz hâle getirince kazanır.')],
-      [tx('Seviyeler ve ödüller'), '<i class="akce big"></i><i class="inci big" style="width:26px;height:26px"></i>', tx('Alıştırma ücretsizdir. Seviyeli maça <i class="akce"></i> ile girilir; kazanan girişin {0} katını alır. Kazandıkça üst seviyeler açılır, Adugo tahtasına geçilir.', 2)]
+      [tx('Seviyeler ve ödüller'), '<i class="akce big"></i><i class="inci big" style="width:26px;height:26px"></i>', tx('Alıştırma ücretsizdir. Seviyeli maça <i class="akce"></i> ile girilir; kazanan girişin {0} katını alır. Kazandıkça üst seviyeler açılır; rakip güçlenir, süre kısalır.', 2)]
     ]
   };
 })();

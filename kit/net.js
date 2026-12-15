@@ -17,7 +17,7 @@
     // Sohbet ve sesli görüşme (sunucu/sohbet.js)
     uye: tx('Kulüp üyeliğin sunucuda doğrulanamadı. Satın alımları geri yükleyip tekrar dene.'), engel: tx('Bu kişiye şu an mesaj gönderilemiyor. İkinizin de birbirini arkadaş listesine eklemiş olması gerekir.'),
     icerik: tx('Mesaj gönderilmedi: bağlantı, telefon numarası, e-posta ve uygunsuz söz paylaşılamaz.'), hiz: tx('Çok hızlı yazıyorsun. Biraz bekleyip tekrar dene.'),
-    susturuldu: tx('Sohbetin şikayetler incelenene kadar kapatıldı.'), aliciuye: tx('Arkadaşının Kulüp üyeliği şu an sürmüyor; mesaj iletilemedi.'), ad: tx('Bu ad kullanılamıyor. Başka bir ad seç.'), yasak: tx('Kurallar çiğnendiği için sohbetin kapatıldı.'), kapali: tx('Çevrimiçi maç bu sürümde kapalı.') };
+    susturuldu: tx('Sohbetin şikayetler incelenene kadar kapatıldı.'), katman: tx('Maç sohbeti aboneliğin bu maçta yazışmaya ya da sesli görüşmeye yetmiyor.'), kapali: tx('Bu oyunda çevrimiçi maç henüz açık değil.'), onay: tx('Rastgele eşleşmede yazışma, iki taraf da kabul edince açılır.'), davetyok: tx('Arkadaşın şu an bu oyunda çevrimiçi değil.'), davetmesgul: tx('Arkadaşın şu an başka bir maçta.'), aliciuye: tx('Arkadaşının Kulüp üyeliği şu an sürmüyor; mesaj iletilemedi.'), ad: tx('Bu ad kullanılamıyor. Başka bir ad seç.'), yasak: tx('Kurallar çiğnendiği için sohbetin kapatıldı.'), kapali: tx('Çevrimiçi maç bu sürümde kapalı.') };
   const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => ((Math.random() * 16) | 0).toString(16));
   // Kimlik cihazda üretilir; sunucunun verdiği anahtarı bilmeyen başkasının kimliğini kullanamaz.
   (function () { const v = Kit.store.get('ag', null); if (v && typeof v.pid === 'string') { N.pid = v.pid; N.token = v.token || ''; N.name = v.name || ''; } if (!N.pid) N.pid = uuid(); })();
@@ -25,7 +25,10 @@
   N.send = m => { if (N.ws && N.ws.readyState === 1) N.ws.send(JSON.stringify(m)); };
   // Oyun, sunucu iletilerini dinler: Kit.net.on('start', game => ...), 'state', 'over', 'opp', 'rematch', 'wait', 'down'.
   N.on = (type, fn) => { N.handlers[type] = fn; };
-  const emit = (type, m) => { const f = N.handlers[type]; if (f) f(m); };
+  // Ek dinleyici (çekirdek 38): oyunun dinleyicisini değiştirmeden çekirdeğin kendi katmanları da aynı iletiyi alır (ek.js: maç sohbeti).
+  N.ek = {};
+  N.dinle = (type, fn) => { (N.ek[type] = N.ek[type] || []).push(fn); };
+  const emit = (type, m) => { const f = N.handlers[type]; if (f) f(m); (N.ek[type] || []).forEach(g => { try { g(m); } catch (e) {} }); };
 
   N.open = function (after) {
     N.after = after || null;
@@ -33,7 +36,7 @@
     let ws;
     try { ws = new WebSocket(URL); } catch (err) { down(); return; }
     N.ws = ws; N.ready = false;
-    ws.onopen = () => N.send({ t: 'hello', v: 1, game: GAMECFG.id, pid: N.pid, token: N.token || undefined, name: N.name });
+    ws.onopen = () => N.send({ t: 'hello', v: 1, game: GAMECFG.id, pid: N.pid, token: N.token || undefined, name: N.name, gizli: !!Kit.settings.adGizli });
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (err) { return; } msg(m); };
     ws.onclose = () => { if (N.ws === ws) { N.ws = null; N.ready = false; down(); } };
     ws.onerror = () => {};
@@ -53,7 +56,8 @@
   Kit.on('net-vazgec', () => { N.waiting = false; N.send({ t: 'cancel' }); Kit.closeDlg(); });
   function msg(m) {
     switch (m.t) {
-      case 'welcome': N.ready = true; N.tries = 0; N.token = m.token; N.rating = m.rating; N.name = m.name; save(); if (N.after) { const f = N.after; N.after = null; f(); } return;
+      case 'welcome': if (m.name && Kit.adAyrik && Kit.adAyrik(m.name)) Kit.store.set('ad-izni', m.name);   // ayrılmış adı sunucu yalnız sahibine verir
+        N.ready = true; N.tries = 0; N.token = m.token; N.rating = m.rating; N.name = m.name; save(); if (N.after) { const f = N.after; N.after = null; f(); } return;
       case 'queued': return wait(tx('Rakip aranıyor…'), '');
       case 'room': return wait(tx('Arkadaşın bu kodla katılınca maç başlar.'), m.code);
       case 'start': N.waiting = false; Kit.closeDlg(); Kit.store.set('cevrimici', 1); return emit('start', m.game);
@@ -76,7 +80,7 @@
     N.waiting = true; N.tries = 0; wait(tx('Sunucuya bağlanılıyor…'), '');
     N.open(() => { if (kind === 'oda') N.send(Object.assign({ t: 'create' }, opts || {})); else if (kind === 'katil') N.send({ t: 'join', code: opts.code }); else N.send({ t: 'queue' }); });
   };
-  N.setName = function (n) { n = String(n || '').trim().slice(0, 16); if (!n || n === N.name) return; N.name = n; save(); N.send({ t: 'name', name: n }); };
+  N.setName = function (n) { n = Kit.adGir ? Kit.adGir(n) : String(n || '').trim().slice(0, 16); if (!n || n === N.name) return; N.name = n; save(); N.send({ t: 'name', name: n }); };
   N.leave = function () { N.send({ t: 'leave' }); Kit.store.del('cevrimici'); };
   N.forget = function () { if (!URL) { Kit.toast(tx('Çevrimiçi kayıt yok: sunucu tanımlı değil.'), 4500); return; } N.open(() => N.send({ t: 'forget' })); };
   // Açılışta: çevrimiçi maç sürerken uygulama kapandıysa sunucuya dönülür; maç duruyorsa 'start' iletisiyle kaldığı yerden gelir.

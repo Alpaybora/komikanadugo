@@ -2,10 +2,10 @@
 // Komikan · kurallar. Arayüzden bağımsızdır; tarayıcıda, benzetimde (tools/) ve ileride sunucuda aynı dosya çalışır.
 //
 // Oyun (Mapuche, Şili): genişletilmiş Alquerque tahtası (5×5 nokta) ve bir kenarına eklenmiş üçgen (pumanın ini, 6 nokta): 31 nokta.
-// Bir yanda tek puma, öbür yanda köpekler (Komikan 12, Adugo 14). Taşlar çizgi boyunca komşu noktaya bir adım gider.
+// Bir yanda tek puma, öbür yanda 12 köpek. Taşlar çizgi boyunca komşu noktaya bir adım gider.
 // Puma, yanındaki köpeğin üstünden arkasındaki boş noktaya atlayarak onu yakalar; yeni yakalama varsa aynı hamlede sürdürebilir.
 // Yakalamak zorunlu değildir. Köpekler atlayamaz. Puma 5 köpek yakalarsa kazanır; köpekler pumayı kıpırdayamaz hâle getirirse kazanır;
-// Komikan tahtasında köpekler üçgenin 6 noktasını doldurursa da kazanır. 100 yarım hamle (50 tur) yakalamasız geçerse raunt berabere.
+// köpekler üçgenin 6 noktasını doldurursa da kazanır. 100 yarım hamle (50 tur) yakalamasız geçerse raunt berabere.
 //
 // Maç raunt raunt oynanır; her rauntta taraflar değişir (ilk raunt: sen köpeklersin). Raundu kazanan 1 puan alır; hedefe ulaşan maçı alır.
 // Hamle adım adımdır: { t: hedef nokta }. Puma atlayıp yeni yakalama hakkı bulursa sıra onda kalır (G.chain); { t: -1 } zinciri bitirir.
@@ -30,13 +30,15 @@
   const WIN_CAP = 5, QUIET = 100;
 
   // ---------- Ligler ve seviyeler ----------
-  // variant: tahtanın kuralı (komikan: 12 köpek, üçgen doldurma kuralı; adugo: 14 köpek). marks: gidilebilir noktalar gösterilir mi.
-  // target: maçı kazanmak için gereken raunt. hint: ipucu bedeli (inci). Rakibin gücü (depth, slip) her seviyede sabittir, gizlice ayarlanmaz.
+  // Komikan tek başına bir uygulamadır (kullanıcı, 15 Aralık 2026: her oyun ayrı uygulama). Adugo (14 köpek, üçgen kuralı yok) kendi uygulamasında yapılır;
+  // bu dosyada yalnız Komikan kuralı vardır. variant alanı kayıt uyumu için durur ve hep 'komikan'dır.
+  // marks: gidilebilir noktalar gösterilir mi. kisaIpucu: ipucu yalnız oynanacak taşı gösterir. target: maçı kazanmak için gereken raunt.
+  // hint: ipucu bedeli (inci). Rakibin gücü (depth, slip) her seviyede sabittir, gizlice ayarlanmaz.
   const LIGS = [null,
     { name: 'Basit', desc: 'Komikan tahtası, 12 köpek. Gidilebilir noktalar gösterilir; süre yok. Tek raunt: sen köpeklersin.', variant: 'komikan', marks: true, hint: 1, target: 1 },
     { name: 'Orta', desc: 'İki raunt, taraflar değişir: bir kez köpekler, bir kez puma sensin. Hamle süresi başlar.', variant: 'komikan', marks: true, hint: 1, target: 2 },
-    { name: 'Zor', desc: 'Adugo tahtası: 14 köpek, üçgen doldurma kuralı yok. Taraflar her rauntta değişir; maç 2 raunt kazananın.', variant: 'adugo', marks: true, hint: 2, target: 2 },
-    { name: 'Usta', desc: 'Gidilebilir noktalar gösterilmez; ipucu yalnız hangi taşın oynanacağını söyler. Süre kısalır. Maç 2 raunt kazananın.', variant: 'adugo', marks: false, hint: 3, target: 2 }];
+    { name: 'Zor', desc: 'Rakip derin düşünür, süre kısalır. İpucu yalnız hangi taşın oynanacağını söyler. Taraflar her rauntta değişir; maç 2 raunt kazananın.', variant: 'komikan', marks: true, kisaIpucu: true, hint: 2, target: 2 },
+    { name: 'Usta', desc: 'Gidilebilir noktalar gösterilmez; ipucu yalnız hangi taşın oynanacağını söyler. Süre en kısa. Maç 2 raunt kazananın.', variant: 'komikan', marks: false, kisaIpucu: true, hint: 3, target: 2 }];
   const STAGES = [null,
     { name: 'Vadi', lig: 1, fee: 10, ai: 'kolay', sure: 0, depth: 1, slip: 0.5 },
     { name: 'Dere kenarı', lig: 1, fee: 25, ai: 'kolay', sure: 0, depth: 2, slip: 0.3 },
@@ -53,10 +55,11 @@
   const TRAIN = { ai: 'kolay', depth: 1, slip: 0.45 };   // alıştırma rakibi
 
   // ---------- Konum ----------
-  function startPos(variant) {
+  // Başlangıç: alttaki iki sıra (10) ve orta sıranın iki ucu: 12 köpek; puma ortada.
+  function startPos() {
     const d = new Array(N).fill(0);
     for (let r = 3; r <= 4; r++) for (let c = 0; c <= 4; c++) d[at(c + ',' + r)] = 1;
-    (variant === 'adugo' ? ['0,2', '1,2', '3,2', '4,2'] : ['0,2', '4,2']).forEach(k => { d[at(k)] = 1; });
+    ['0,2', '4,2'].forEach(k => { d[at(k)] = 1; });
     return { jag: at('2,2'), dogs: d, cap: 0, turn: 'H', quiet: 0 };
   }
   const cloneSt = s => ({ jag: s.jag, dogs: s.dogs.slice(), cap: s.cap, turn: s.turn, quiet: s.quiet });
@@ -86,7 +89,7 @@
   // Raunt bitti mi: 'H' puma, 'D' köpekler, '=' berabere, null sürüyor.
   function stWinner(s, variant) {
     if (s.cap >= WIN_CAP) return 'H';
-    if (variant === 'komikan' && triFull(s)) return 'D';
+    if (triFull(s)) return 'D';   // Komikan: üçgen dolarsa köpekler kazanır
     if (s.turn === 'H' && !canHunt(s)) return 'D';
     if (s.turn === 'D' && !dogMoves(s).length) return 'H';
     if (s.quiet >= QUIET) return '=';
@@ -103,7 +106,7 @@
     G.st = startPos(G.variant);
     return G;
   }
-  const valid = G => !!G && !!G.st && Array.isArray(G.st.dogs) && G.st.dogs.length === N && Array.isArray(G.side) && (G.variant === 'komikan' || G.variant === 'adugo');
+  const valid = G => !!G && !!G.st && Array.isArray(G.st.dogs) && G.st.dogs.length === N && Array.isArray(G.side) && G.variant === 'komikan';
   const seat = G => G.side.indexOf(G.st.turn);
   const over = G => !!G.done;
   const sideOf = (G, s) => G.side[s];
@@ -157,6 +160,29 @@
     if (s.turn === 'D') return !!s.dogs[m.f] && ADJ[m.f].includes(m.t) && empty(s, m.t);
     if (m.t === -1) return G.chain;
     const r = reach(G); return r.go.includes(m.t) || r.jump.some(x => x[1] === m.t);
+  }
+  // Geçersiz dokunuşun nedeni (arayüz açıklama yazar). sel: seçili köpek (-1 yok), t: dokunulan nokta.
+  // Dönen: null (geçerli, seçim ya da sessiz) | 'sec' | 'dolu' | 'atlamaz' | 'cizgi' | 'bos' | 'uzak' | 'zincir'.
+  function whyNot(G, sel, t) {
+    const s = G.st, P0 = PTS[t];
+    const yakin = f => { const q = PTS[f]; return Math.max(Math.abs(q.c - P0.c), Math.abs(q.r - P0.r)) === 1; };
+    if (s.turn === 'D') {
+      if (s.dogs[t]) return null;
+      if (sel == null || sel < 0) return 'sec';
+      if (legal(G, { f: sel, t })) return null;
+      if (s.jag === t) return 'dolu';
+      if (ADJ[sel].includes(t)) return 'dolu';
+      if (yakin(sel)) return 'cizgi';
+      if (JUMPS[sel].some(([o, l]) => l === t)) return 'atlamaz';
+      return 'uzak';
+    }
+    if (legal(G, { t })) return null;
+    if (G.chain) return t === s.jag ? null : 'zincir';
+    if (s.dogs[t]) return 'dolu';
+    if (t === s.jag) return null;
+    if (yakin(s.jag) && !ADJ[s.jag].includes(t)) return 'cizgi';
+    if (JUMPS[s.jag].some(([o, l]) => l === t)) return 'bos';
+    return 'uzak';
   }
   function result(G) {
     const a = G.players[0].score, b = G.players[1].score;
@@ -217,7 +243,7 @@
     { key: 'zincir', role: 'H', set: () => pos('0,4', ['1,4', '2,3', '4,0'], 'H'), hint: ['2,4', '2,2'], ok: s => s.cap >= 2 },
     { key: 'koru', role: 'D', set: () => pos('2,2', ['2,3', '1,4', '0,0'], 'D'), hint: ['1,4', '2,4'], ok: s => jumpsFrom(s, s.jag).length === 0 },
     { key: 'kistir', role: 'D', set: () => pos('0,-2', ['1,-1', '2,0', '2,-2', '3,-1'], 'D'), hint: ['3,-1', '4,-2'], ok: s => !canHunt(s) },
-    { key: 'kazan', role: null, set: () => startPos('adugo') }];
+    { key: 'kazan', role: null, set: () => startPos('komikan') }];
   function pos(jag, dogs, turn) { const d = new Array(N).fill(0); dogs.forEach(k => { d[at(k)] = 1; }); return { jag: at(jag), dogs: d, cap: 0, turn, quiet: 0 }; }
   function lesson(i) {
     const d = LESSONS[i], G = create({ mode: 'ai', stage: null });
@@ -233,13 +259,13 @@
       const s = { jag: (rnd() * N) | 0, dogs: new Array(N).fill(0), cap: 0, turn: 'H', quiet: 0 }, n = 6 + ((rnd() * 5) | 0);
       for (let k = 0; k < n; k++) { const i = (rnd() * N) | 0; if (i !== s.jag) s.dogs[i] = 1; }
       const best = huntMoves(s).reduce((a, m) => Math.max(a, m.caps.length), 0);
-      if (best >= 3 && best < WIN_CAP) return { s, best };
+      if (best >= 3 && best < WIN_CAP && !triFull(s)) return { s, best };
     }
     return { s: pos('0,4', ['1,4', '2,3', '1,1'], 'H'), best: 3 };
   }
 
   const Rules = { PTS, IDX, N, ADJ, EDGES, JUMPS, TRI, WIN_CAP, QUIET, LIGS, STAGES, TRAIN, LESSONS,
     at, startPos, cloneSt, empty, dogCount, triFull, jumpsFrom, canHunt, huntMoves, dogMoves, applyFull, stWinner,
-    create, valid, seat, over, sideOf, reach, movableDogs, snap, unplay, play, legal, result, bestFull, aiMove, hint, lesson, pos, puzzlePos, rngOf };
+    create, valid, seat, over, sideOf, reach, movableDogs, snap, unplay, play, legal, whyNot, result, bestFull, aiMove, hint, lesson, pos, puzzlePos, rngOf };
   if (typeof module !== 'undefined') module.exports = Rules; else root.Rules = Rules;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -37,3 +37,28 @@
 .kintro{display:flex;justify-content:center;margin:-4px 0 8px}
 .kmini{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .tstep{margin:0;font-size:13px;color:var(--muted)}
+
+/* Açılış ekranı (15 Aralık 2026): 3B "And dağlarında av" (game/giris-komikan.js). Sabit hâlde simge. */
+#kmkSplash{position:fixed;inset:0;z-index:9000;overflow:hidden;color:#f6ebe2;pointer-events:auto;transition:opacity .6s ease;
+  background:radial-gradient(90% 70% at 50% 40%,#3a2a4a 0%,#1d1424 55%,#0b070e 100%)}
+#kmkSplash::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,0,0,.5) 100%)}
+#kmkSplash .sk{position:absolute;inset:0}
+#kmkSplash .yz{position:absolute;left:0;right:0;bottom:max(12%,calc(env(safe-area-inset-bottom) + 60px));display:grid;justify-items:center;gap:6px;pointer-events:none;z-index:1}
+#kmkSplash .yz b{font-family:var(--display);font-weight:700;font-size:clamp(32px,9vw,64px);letter-spacing:.2em;padding-left:.2em;
+  background:linear-gradient(100deg,#9a5216 0%,#f0ad52 30%,#ffe2b0 50%,#e08a34 70%,#8a4a14 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  opacity:0;transform:translateY(10px) scale(.96);filter:drop-shadow(0 4px 14px rgba(0,0,0,.6));animation:kmkyz 1s 4.6s cubic-bezier(.2,.8,.2,1) forwards,kmkparla 2.4s 5s ease-in-out}
+#kmkSplash small{font-size:clamp(11px,3vw,14px);letter-spacing:.3em;text-transform:uppercase;color:#f2d3a0;opacity:0;animation:kmkalt .9s 5.3s ease forwards}
+#kmkSplash .dev{position:absolute;left:0;right:0;bottom:max(3.5%,calc(env(safe-area-inset-bottom) + 14px));margin:0;text-align:center;pointer-events:none;z-index:1;
+  font-size:clamp(10.5px,2.8vw,13px);letter-spacing:.32em;text-transform:uppercase;color:rgba(246,235,226,.66);opacity:0;animation:kmkalt 1s 5.6s ease forwards}
+#kmkSplash .dev b{font:inherit;font-weight:700;letter-spacing:.32em;color:#f0ad52}
+#kmkSplash.sabit .sk{display:grid;place-content:center}
+#kmkSplash.sabit .sk img{width:min(46vw,46vh,240px);aspect-ratio:1;border-radius:22%;animation:kmkin .8s cubic-bezier(.2,1.4,.4,1)}
+#kmkSplash.sabit .yz b,#kmkSplash.sabit small,#kmkSplash.sabit .dev{animation-delay:.1s,.2s;animation-duration:.6s}
+#kmkSplash.sabit .dev{animation-delay:.25s}
+#kmkSplash.out{opacity:0}
+@keyframes kmkyz{to{opacity:1;transform:none}}
+@keyframes kmkalt{to{opacity:.8}}
+@keyframes kmkparla{from{background-position:100% 0}to{background-position:-60% 0}}
+@keyframes kmkin{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+@media (orientation:landscape) and (max-height:480px){#kmkSplash .yz{bottom:max(14%,calc(env(safe-area-inset-bottom) + 44px))}#kmkSplash .yz b{font-size:clamp(22px,7vh,40px)}}
+@media (prefers-reduced-motion:reduce){#kmkSplash .yz b,#kmkSplash small,#kmkSplash .dev{animation-duration:.01s;animation-delay:0s}}

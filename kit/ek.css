@@ -56,3 +56,22 @@ button.vipban:active{transform:translateY(1px)}
 
 /* Oyuncu adı alanı (Yeni oyun). Kural Gulbaha oyun dosyasındaydı; alan çekirdekte çizildiği için kural da çekirdeğe alındı (masalar 3). */
 .adin{width:100%;box-sizing:border-box;font:inherit;font-size:16px;font-weight:700;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:var(--ink,#222)}
+/* Maç sohbeti (çekirdek 38): çevrimiçi maçta rakiple yazışma ve ses. Tahtayı kapatmayan yüzer pencere. */
+/* Pencereler (.ov, z-index 30) sohbet düğmesini ve penceresini örter. */
+.msbtn{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:28;width:52px;height:52px;border-radius:50%;border:0;background:#1f2a24;color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+.msbtn[hidden],.mspanel[hidden]{display:none}
+.msbtn .msnew{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c0392b;color:#fff;font:700 12px/20px system-ui,sans-serif}
+.mspanel{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:29;width:min(360px,calc(100vw - 20px));max-height:min(62vh,520px);display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:var(--panel,#fff);color:var(--ink,#1a1a1a);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.mspanel .mshead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mspanel .mshead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mspanel .msses{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:14px}
+.mspanel .mslist{flex:1;min-height:90px;overflow:auto}
+.mspanel .msfoot{font-size:13px;text-align:center;opacity:.85}
+.mskad{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px;margin:8px 0;border-radius:12px;border:1px solid rgba(127,127,127,.3)}
+.mskad b{grid-column:1}.mskad span{grid-column:1;font-size:13px;opacity:.85}
+.mskad button,.mskad em{grid-column:2;grid-row:1 / span 2;font-style:normal;font-weight:700}
+.mskad.on{border-color:#c8a24a;background:rgba(200,162,74,.12)}
+/* Anlık notlar (çekirdek 38): tahtanın üstünde kısa, dokununca kapanan not. Oyunu kapatmaz; tıklama yalnız kendi üstünde. */
+.anliknot{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:54;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(420px,calc(100vw - 32px));padding:8px 14px;border-radius:18px;background:rgba(24,30,27,.9);color:#fff;font:600 14px/1.3 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;transform:translate(-50%,-8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.anliknot.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.anliknot{transition:none}}

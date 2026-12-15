@@ -29,10 +29,12 @@
   // Seriler mağazada kendi raflarında satılır (pk: genel listede yalnız alınınca görünür). Mevsimlik tahtalar yalnız 15 Kasım – 15 Ocak arası satışta.
   const SERI = [['sehir', tx('Şehir gecesi'), 90], ['guncel', tx('Güncel'), 90], ['tarihi', tx('Tarihî'), 120], ['mevsim', tx('Yılbaşı'), 90]];
   const KB = [['bulvar', 'Gün batımı bulvarı', 'sehir', '#fff1d6'], ['lowrider', 'Lowrider', 'sehir', '#f6e7b0'], ['neon', 'Neon gece', 'sehir', '#7df9ff'], ['grafiti', 'Sokak sanatı', 'sehir', '#ffffff'],
-    ['kumarhane', 'Kumarhane masası', 'sehir', '#f2d27a'], ['iskele', 'Sahil iskelesi', 'sehir', '#3a2416'], ['krom', 'Y2K krom', 'guncel', '#2a2f3a'], ['siber', 'Siberpunk', 'guncel', '#ff4fd8'],
+    ['iskele', 'Sahil iskelesi', 'sehir', '#3a2416'], ['krom', 'Y2K krom', 'guncel', '#2a2f3a'], ['siber', 'Siberpunk', 'guncel', '#ff4fd8'],
     ['zen', 'Japon bahçesi', 'guncel', '#4a3a2a'], ['kapadokya', 'Kapadokya balonları', 'guncel', '#5a2e14'], ['inka', 'İnka altını', 'tarihi', '#3a2408'], ['mapuche', 'Mapuche gümüşü', 'tarihi', '#f2efe8'],
     ['nazca', 'Nazca çölü', 'tarihi', '#5a2d12'], ['aztek', 'Aztek güneş taşı', 'tarihi', '#e9dcc0'], ['misir', 'Mısır', 'tarihi', '#1d2a5a'], ['roma', 'Roma mozaiği', 'tarihi', '#4a2a1a'],
     ['osmanli', 'Osmanlı sedef kakma', 'tarihi', '#f0e6cc'], ['viking', 'Viking', 'tarihi', '#e8dcc0'], ['yilbasi', 'Yılbaşı gecesi', 'mevsim', '#f6e7b0'], ['kar', 'Karlı orman', 'mevsim', '#2a3a5a']];
+  // Kumarhane masası 15 Aralık 2026'da kullanıcı kararıyla çıkarıldı (Apple kumarla ilişkilendirebilir). Seçili kalan eski kayıt
+  // ortak ekonomideki denetimle (kit/economy.js: tanımsız tahta → ilk tahta) varsayılan tahtaya döner.
   const mevsim = () => { const d = new Date(), m = d.getMonth() + 1, g = d.getDate(); return (m === 11 && g >= 15) || m === 12 || (m === 1 && g <= 15); };
   KB.forEach(([id, ad, seri, kl]) => { const S0 = SERI.find(x => x[0] === seri); SETS['kb_' + id] = { name: tx(ad), desc: S0[1], seri, price: S0[2], tam: true, pk: true, doku: img('game/img/tahta/kmk_tahta_' + id + '.webp'), vars: { '--kb': '#555', '--kd': '#444', '--kl': kl } }; });
   const setOf = () => SETS[E.p.set] || SETS.toprak;

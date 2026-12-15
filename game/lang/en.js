@@ -186,7 +186,6 @@ addLang('en', {
   "Lowrider": "Lowrider",
   "Neon gece": "Neon night",
   "Sokak sanatı": "Street art",
-  "Kumarhane masası": "Casino table",
   "Sahil iskelesi": "Beach pier",
   "Y2K krom": "Y2K chrome",
   "Siberpunk": "Cyberpunk",

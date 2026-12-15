@@ -161,6 +161,8 @@ bak(tut === top, 'whyNot yasal hamlelerle tutarlı (' + tut + '/' + top + ')');
   bak(/export function oynat/.test(giris) && fs.existsSync(path.join(kok, 'game/3b/three.module.min.js')), '3B açılış ve Three.js yerinde');
   bak(/giris-komikan\.js/.test(oyun) && /Geliştirici/.test(oyun) && /Alpaybora/.test(oyun), 'açılışta "Geliştirici Alpaybora"');
   const hepsi = ['game/game.js', 'game/logic.js', 'game/giris-komikan.js', 'game/lang/en.js', 'game/lang/tr.js', 'README.md', 'config.js', 'index.html'].map(oku).join('\n');
+  bak(!/\['kumarhane'/.test(oyun), 'Kumarhane masası mağazada yok');
+  bak(!fs.existsSync(path.join(kok, 'game/img/tahta/kmk_tahta_kumarhane.webp')), 'Kumarhane görseli kaldırıldı');
   bak(!/aparial/i.test(hepsi), 'oyunda ve belgelerde "Aparial" geçmez');
   bak(fs.existsSync(path.join(kok, 'TELIF.md')) && fs.existsSync(path.join(kok, 'docs/komikan.md')), 'TELIF.md ve docs/komikan.md var');
 }

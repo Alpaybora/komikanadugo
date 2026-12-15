@@ -39,11 +39,11 @@ Geliştirici: Alpaybora · Aşama: 5 (kurallar, eğitim, seviyeler, rakip ve aç
 - Öteki diller: yalnız TR ve EN; diller genel güncellemede eklenir.
 
 ## Açık sorular
-- "Kumarhane masası" tahtası mağazada duruyor; Apple kumarla ilişkilendirebilir. Kalsın mı, çıksın mı?
 - Depo adı `komikanadugo` ve herkese açık; tarife göre `Alpaybora/Komikan` (özel) açılabilir.
 
 ## Durum
 - Yapıldı (15 Aralık 2026): Adugo çıkarıldı; geçersiz hamle açıklamaları; Zor ve Usta'da kısa ipucu; 3B açılış ve Alpaybora imzası; ortak çekirdek 40'a güncellendi (ayrılmış oyuncu adları dahil); TELIF.md ve bu belge; testler 1000 rastgele oyun ve rakip hamle süresiyle genişledi.
 - Kalan: tarayıcıda ve cihazda deneme (açılış dahil), mağaza görselleri ve tanıtım metinleri, yayın kontrolleri.
+- 15 Aralık 2026 (kullanıcı kararı): "Kumarhane masası" tahtası çıkarıldı; seçili eski kayıt varsayılan tahtaya döner.
 - Bilinen hata: yok.
 - Sıradaki tek adım: oyunu telefonda açıp açılışı ve eğitimi denemek.

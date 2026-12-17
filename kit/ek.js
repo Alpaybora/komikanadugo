@@ -321,10 +321,12 @@
     if (RTC.stream) RTC.stream.getTracks().forEach(t => t.stop());
     clearTimeout(RTC.timer); RTC.pc = null; RTC.stream = null; RTC.remote = null; RTC.state = ''; RTC.peer = ''; RTC.muted = false; RTC.ice = []; callBar();
   }
+  // ICE sunucuları: sunucunun kısa ömürlü TURN kimliği, yoksa config.js RTC.ice (kit/net.js iceAl).
+  const iceListesi = () => (Kit.net && Kit.net.iceAl ? Kit.net.iceAl() : Promise.resolve((window.GAMECFG && GAMECFG.RTC && GAMECFG.RTC.ice) || []));
   async function rtcOpen() {
     try { RTC.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch (e) { Kit.toast(tx('Mikrofon izni verilmedi; sesli görüşme başlatılamadı.'), 4500); rtcEnd(true); return null; }
-    const pc = RTC.pc = new RTCPeerConnection({ iceServers: (window.GAMECFG && GAMECFG.RTC && GAMECFG.RTC.ice) || [] });
+    const pc = RTC.pc = new RTCPeerConnection({ iceServers: await iceListesi() });
     RTC.stream.getTracks().forEach(t => pc.addTrack(t, RTC.stream));
     pc.onicecandidate = e => { if (e.candidate) rtcSend('ice', e.candidate); };
     pc.ontrack = e => { RTC.remote = e.streams[0]; callBar(); };
@@ -473,7 +475,7 @@
     const S = MS.ses;
     try { S.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch (e) { Kit.toast(tx('Mikrofon izni verilmedi; sesli görüşme başlatılamadı.'), 4500); msSesBitir(true); return null; }
-    const pc = S.pc = new RTCPeerConnection({ iceServers: (window.GAMECFG && GAMECFG.RTC && GAMECFG.RTC.ice) || [] });
+    const pc = S.pc = new RTCPeerConnection({ iceServers: await iceListesi() });
     S.stream.getTracks().forEach(t => pc.addTrack(t, S.stream));
     pc.onicecandidate = e => { if (e.candidate) msRtc('ice', e.candidate); };
     pc.ontrack = e => { S.remote = e.streams[0]; msCiz(); };
@@ -574,6 +576,7 @@
     let e = el('gbNot');
     if (!e) { e = document.createElement('div'); e.id = 'gbNot'; e.className = 'anliknot'; e.setAttribute('role', 'status'); e.setAttribute('aria-live', 'polite'); e.addEventListener('click', () => e.classList.remove('on')); document.body.appendChild(e); }
     e.innerHTML = '<span aria-hidden="true">' + ikon + '</span><span>' + x + '</span>';
+    Kit.yuva(e);   // tahtanın dışına (ui.js)
     e.classList.add('on'); clearTimeout(NOT.zaman); NOT.zaman = setTimeout(() => e.classList.remove('on'), 4000);
   }
   setInterval(() => {

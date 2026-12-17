@@ -66,7 +66,7 @@
     const fotoB = Kit.foto ? '<button class="btn tab" data-act="foto" type="button" title="' + tx('Ekran görüntüsü') + '" aria-label="' + tx('Ekran görüntüsü') + '">' + ICON.cam + '<span>' + tx('Fotoğraf') + '</span></button>' : '';   // ekran görüntüsü her oyunda (kit/foto.js)
     $('#actions').innerHTML = (G.mode === 'online' && !G.netOver ? '<button class="btn" data-act="net-cekil" type="button">' + tx('Çekil') + '</button>' : '') + acts.map(a => '<button class="btn' + (a.pri ? ' pri' : '') + (a.icon ? ' tab' : '') + '" data-game="' + a.id + '" type="button"' + (a.icon ? ' title="' + a.label + '"' : '') + (a.disabled ? ' disabled' : '') + '>' + (a.icon ? (ICON[a.icon] || a.icon) + '<span>' : '') + a.label + (a.cost && !E.p.full ? coin('inci', a.cost) : '') + (a.icon ? '</span>' : '') + '</button>').join('') + fotoB;
     const ab = $('#adband'); if (ab) ab.hidden = !!(E.p.full || E.p.noAds || CFG.NO_ADS || !Kit.reklamVar() || (Kit.vip && Kit.vip.on()));   // VIP üyeye reklam kuşağı yok
-    syncTimer(); saveGame();
+    if (!window.KitVitrin) { syncTimer(); saveGame(); }
   };
   $('#actions').addEventListener('click', e => { if (e.target.closest('[data-act="net-cekil"]')) { netResign(); return; } if (e.target.closest('[data-act="foto"]')) { Kit.foto(); return; } const b = e.target.closest('[data-game]'); if (b && !b.disabled && S.G) { GAME.act(b.dataset.game, S.G, S); } });
   // İnsan hamlesinden sonra oyun bunu çağırır: oyun bittiyse sonuca, sıra rakipteyse rakibe geçer.
@@ -369,7 +369,7 @@
   // oyun GAME.shopCat(kat) verirse çarşı üstte sabit sekmelerle 6 kategoriye bölünür; uzun listeler küçük kartlı ızgaradır.
   const SHOPCATS = (GAME.shopCats || [['one', 'Öne çıkan'], ['tahta', 'Tahtalar'], ['zemin', 'Zeminler'], ['pul', 'Pul ve zar'], ['av', 'Avatar'], ['ses', 'Sesler'], ['inci', 'İnci ve üyelik']]).slice();   // GAME.shopCats: oyun kendi sekme listesini verir (Bizingo: Tintema düzeni)
   const CARSI = () => GAME.shopTitle || tx('Çarşı');   // GAME.shopTitle: pencerenin ve sekmenin adı (Bizingo: Mağaza)
-  if (window.AlpayboraNetwork) SHOPCATS.push(['ag', '']);   // Keşfet: başlığı ağ modülünün kendi çevirisinden gelir
+  if (!window.KitVitrin && window.AlpayboraNetwork) SHOPCATS.push(['ag', '']);   // Keşfet: başlığı ağ modülünün kendi çevirisinden gelir
   const shopCats = () => (GAME.noDice && !GAME.shopCats ? SHOPCATS.flatMap(c => c[0] === 'pul' ? [['pul', 'Pul'], ['piyon', 'Piyon']] : [c]) : SHOPCATS);   // zarsız oyun: Pul ve Piyon ayrı sekme (İzkapan'dan)
   const catTabs = cat => '<div class="ctabs" role="tablist">' + shopCats().map(c => '<button type="button" role="tab" data-act="ckat" data-val="' + c[0] + '" aria-selected="' + (c[0] === cat) + '"' + (c[0] === cat ? ' class="on"' : '') + '>' + (c[0] === 'ag' ? AG.sekme() : tx(c[1])) + '</button>').join('') + '</div>';
   Kit.on('ckat', b => { S.shopCat = b.dataset.val; showShop(null, true); });
@@ -600,7 +600,7 @@
   }
 
   // Alpaybora Oyun Ağı (kit/alpaybora-network.js): Çarşı'da "Keşfet" sekmesi, kurulu oyun ödülü, günlük ağ görevi, maç sonu hatırlatma.
-  const AG = window.AlpayboraNetwork;
+  const AG = window.KitVitrin ? null : window.AlpayboraNetwork;
   function agBaslat() {
     if (!AG || agBaslat.ok) return; agBaslat.ok = true;
     AG.init({ inciEkle: n => E.earn('inci', n), olc: (a, v) => { if (Kit.olc) Kit.olc(a, v); },
@@ -608,7 +608,7 @@
       kesfetAc: () => { S.shopCat = 'ag'; showShop(null, true); } });
   }
   function start(data) {
-    setTimeout(agBaslat, 0);
+    if (!window.KitVitrin) setTimeout(agBaslat, 0);
     const first = Kit.store.get('secim', null) == null;   // ilk açılış: oyuncu alıştırmayla başlar
     E.init(GAME); translateStatic(); $('#bShop').setAttribute('aria-label', tx('Mağaza')); $('#bGift').setAttribute('aria-label', tx('Hediye')); $('.mark span').textContent = GAME.name; document.title = GAME.name;
     if (GAME.mark) $('.mark svg').outerHTML = GAME.mark;
@@ -616,6 +616,11 @@
     if (!GAME.stages[S.opts.k] || S.opts.k > E.p.kmax) S.opts.k = E.p.kmax;
     S.opts.lig = 0;
     GAME.mount(S); E.paint();
+    if (window.KitVitrin) {
+      S.proceed = () => {};
+      KitVitrin.baslat({ S, GAME, sonuc: showResult, carsi: cat => { S.shopCat = cat; showShop(null, true); } });
+      return;
+    }
     const hot = data && data.G && GAME.valid(data.G) ? data : null, saved = hot ? null : loadGame();
     if (hot || saved) {
       S.G = (hot || saved).G; Kit.gen++;

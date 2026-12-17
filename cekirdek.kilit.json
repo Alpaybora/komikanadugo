@@ -1,14 +1,14 @@
 {
  "not": "Bu dosyayı araclar/kur.js yazar. Aşağıdaki dosyalar ortak depodan gelir (github.com/Alpaybora/alpaybora-cekirdek); oyunun içinde elle düzenlenmez.",
- "surum": "40",
+ "surum": "46",
  "dosyalar": {
   "kit/alpaybora-network.js": {
    "modul": "ag",
-   "ozet": "785b8356f1ff63a7"
+   "ozet": "a67c424d085c88ca"
   },
   "tools/ag_yerel.py": {
    "modul": "ag",
-   "ozet": "e9804041db9a59eb"
+   "ozet": "a3d7c307cadc6656"
   },
   "kit/uyum.js": {
    "modul": "cekirdek",
@@ -24,7 +24,7 @@
   },
   "kit/core.js": {
    "modul": "cekirdek",
-   "ozet": "202833bb308d9822"
+   "ozet": "1eb3945ec3e98072"
   },
   "kit/economy.js": {
    "modul": "cekirdek",
@@ -32,11 +32,11 @@
   },
   "kit/ek.css": {
    "modul": "cekirdek",
-   "ozet": "448bf28bf91dbf0b"
+   "ozet": "7af2e347f542a74f"
   },
   "kit/ek.js": {
    "modul": "cekirdek",
-   "ozet": "cf715bda9a0c1cee"
+   "ozet": "06b8f3bdacd587f3"
   },
   "kit/fonts.css": {
    "modul": "cekirdek",
@@ -64,7 +64,7 @@
   },
   "kit/kit.css": {
    "modul": "cekirdek",
-   "ozet": "1843fd4f244f547f"
+   "ozet": "be4d2871fe692445"
   },
   "kit/native.js": {
    "modul": "cekirdek",
@@ -72,7 +72,7 @@
   },
   "kit/net.js": {
    "modul": "cekirdek",
-   "ozet": "648cacb5ddc967ae"
+   "ozet": "fac59300b6b0fbe1"
   },
   "kit/olcum.js": {
    "modul": "cekirdek",
@@ -80,11 +80,11 @@
   },
   "kit/shell.js": {
    "modul": "cekirdek",
-   "ozet": "d46a8f267f6f5eec"
+   "ozet": "4bfb5027a0e4faf7"
   },
   "kit/ui.js": {
    "modul": "cekirdek",
-   "ozet": "9adc0d45438f5010"
+   "ozet": "f00f9146f9c8e712"
   },
   "kit/vip.js": {
    "modul": "cekirdek",
@@ -368,5 +368,5 @@
   }
  },
  "bekleyen": {},
- "gonderim": "6330e04"
+ "gonderim": "e7695be"
 }

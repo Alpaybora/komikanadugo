@@ -71,7 +71,8 @@ button.vipban:active{transform:translateY(1px)}
 .mskad b{grid-column:1}.mskad span{grid-column:1;font-size:13px;opacity:.85}
 .mskad button,.mskad em{grid-column:2;grid-row:1 / span 2;font-style:normal;font-weight:700}
 .mskad.on{border-color:#c8a24a;background:rgba(200,162,74,.12)}
-/* Anlık notlar (çekirdek 38): tahtanın üstünde kısa, dokununca kapanan not. Oyunu kapatmaz; tıklama yalnız kendi üstünde. */
+/* Anlık notlar (çekirdek 38; 46'dan beri oyun sırasında tahtanın dışında, Kit.yuva): kısa, dokununca kapanan not. Oyunu kapatmaz; tıklama yalnız kendi üstünde. */
 .anliknot{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:54;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(420px,calc(100vw - 32px));padding:8px 14px;border-radius:18px;background:rgba(24,30,27,.9);color:#fff;font:600 14px/1.3 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;transform:translate(-50%,-8px);transition:opacity .35s,transform .35s;pointer-events:none}
 .anliknot.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.anliknot.yuvada{opacity:0;transform:translateY(-6px)!important}.anliknot.yuvada.on{opacity:1;transform:none!important}   /* oyun sırasında tahtanın dışında (ui.js Kit.yuva) */
 @media (prefers-reduced-motion:reduce){.anliknot{transition:none}}

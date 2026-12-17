@@ -142,6 +142,61 @@ Kit.sfx = name => {
 };
 Kit.sesDongu = name => { const src = kitSesCal(name, true); return () => { try { if (src && src.stop) src.stop(); } catch (err) {} }; };
 
+// ---------- Açılış müziği (17 Aralık 2026) ----------
+// Her oyunun kendi müziği game/ses/acilis.mp3'tedir (araclar/acilis-muzik-uret.py, telifsiz sentez).
+// 3B açılış sahnesi (id'si "...Splash" ile biten öğe) sayfaya girince kendiliğinden çalar; oyunun game.js'ine dokunulmaz.
+// Ses kapalıysa (Kit.settings.sound), "hareketi azalt" açıksa ya da sahne durağansa (.sabit) çalmaz.
+// Sahne kapanırken (.out), sayfadan çıkınca ya da uygulama arka plana geçince yumuşakça kısılır.
+// Elle: Kit.acilisMuzigi.cal(oge) / .sus(saniye). Oyunun girisSesi() efektleri bunun üstünde kalır (müzik 0,5 düzeyinde).
+Kit.acilisMuzigi = (function () {
+  const YOL = KIT_YOL.replace(/kit\/$/, 'game/') + 'ses/acilis.mp3', DUZEY = 0.5;
+  let istek = null, calan = null, izle = null;
+  const yukle = a => {
+    if (!istek) istek = fetch(YOL).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      .then(b => new Promise((ok, no) => { const p = a.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }))
+      .catch(() => null);
+    return istek;
+  };
+  const sus = (sn) => {
+    const c = calan; calan = null; if (izle) { izle.disconnect(); izle = null; }
+    if (!c) return;
+    try {
+      const t = c.a.currentTime, d = sn == null ? 0.5 : sn;
+      c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + d);
+      setTimeout(() => { try { c.src.stop(); c.g.disconnect(); } catch (err) {} }, d * 1000 + 80);
+    } catch (err) {}
+  };
+  const bitti = el => !el.isConnected || el.classList.contains('out') || el.classList.contains('sabit');
+  const cal = el => {
+    if (calan || !el || !Kit.settings.sound || Kit.calm()) return;
+    const a = Kit.audio(); if (!a) return;
+    const t0 = Date.now(), kayit = { a: a, src: null, g: null };
+    calan = kayit;
+    izle = new MutationObserver(() => { if (bitti(el)) sus(0.5); });
+    izle.observe(el, { attributes: true, attributeFilter: ['class'] });
+    if (el.parentNode) izle.observe(el.parentNode, { childList: true });
+    yukle(a).then(b => {
+      if (calan !== kayit) return;
+      if (!b || bitti(el) || !Kit.settings.sound) { calan = kayit; sus(0); return; }
+      const bas = (Date.now() - t0) / 1000;                 // sahneyle eş gitsin: geç yüklendiyse aradan başla
+      if (bas >= b.duration - 0.3) { sus(0); return; }
+      const src = a.createBufferSource(), g = a.createGain(), t = a.currentTime;
+      src.buffer = b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(DUZEY, t + (bas > 0.2 ? 0.25 : 0.05));
+      src.connect(g); g.connect(a.destination); src.start(t, bas);
+      src.onended = () => { if (calan === kayit) { calan = null; if (izle) { izle.disconnect(); izle = null; } } };
+      kayit.src = src; kayit.g = g;
+    });
+  };
+  try {
+    document.addEventListener('visibilitychange', () => { if (document.hidden) sus(0.2); });
+    const bul = n => n && n.nodeType === 1 && /Splash$/.test(n.id || '') ? n : null;
+    const gozcu = new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { const el = bul(n); if (el) return cal(el); } });
+    gozcu.observe(document.documentElement, { childList: true, subtree: true });
+    setTimeout(() => gozcu.disconnect(), 30000);           // açılış yalnız ilk saniyelerde gelir
+  } catch (err) {}
+  return { cal: cal, sus: sus };
+})();
+
 // ---------- Titreşim ----------
 // Uygulamada Capacitor Haptics eklentisi, tarayıcıda (destekliyorsa) navigator.vibrate. kind: 'tap' | 'big' | 'bad'
 Kit.buzz = function (kind) {

@@ -23,6 +23,19 @@
   (function () { const v = Kit.store.get('ag', null); if (v && typeof v.pid === 'string') { N.pid = v.pid; N.token = v.token || ''; N.name = v.name || ''; } if (!N.pid) N.pid = uuid(); })();
   const save = () => Kit.store.set('ag', { pid: N.pid, token: N.token, name: N.name });
   N.send = m => { if (N.ws && N.ws.readyState === 1) N.ws.send(JSON.stringify(m)); };
+  // Sesli görüşme için ICE sunucuları (çekirdek 43): sunucu, görüşme hakkı olana birkaç saatlik TURN kimliği verir (sunucu/turn.js).
+  // Kimlik yoksa, sunucu 3 sn'de yanıt vermezse ya da bağlantı yoksa config.js RTC.ice kullanılır. Kalıcı TURN parolası uygulamaya gömülmez.
+  const iceYedek = () => (window.GAMECFG && GAMECFG.RTC && GAMECFG.RTC.ice) || [];
+  N.iceBekleyen = [];
+  N.iceAl = function () {
+    if (N.iceS && N.iceS.bitis > Date.now()) return Promise.resolve(N.iceS.ice);
+    if (!N.ready) return Promise.resolve(iceYedek());
+    return new Promise(ok => {
+      const f = ice => { clearTimeout(t); ok(ice && ice.length ? ice : iceYedek()); };
+      const t = setTimeout(() => { N.iceBekleyen = N.iceBekleyen.filter(g => g !== f); ok(iceYedek()); }, 3000);
+      N.iceBekleyen.push(f); if (N.iceBekleyen.length === 1) N.send({ t: 'ice' });
+    });
+  };
   // Oyun, sunucu iletilerini dinler: Kit.net.on('start', game => ...), 'state', 'over', 'opp', 'rematch', 'wait', 'down'.
   N.on = (type, fn) => { N.handlers[type] = fn; };
   // Ek dinleyici (çekirdek 38): oyunun dinleyicisini değiştirmeden çekirdeğin kendi katmanları da aynı iletiyi alır (ek.js: maç sohbeti).
@@ -60,6 +73,9 @@
         N.ready = true; N.tries = 0; N.token = m.token; N.rating = m.rating; N.name = m.name; save(); if (N.after) { const f = N.after; N.after = null; f(); } return;
       case 'queued': return wait(tx('Rakip aranıyor…'), '');
       case 'room': return wait(tx('Arkadaşın bu kodla katılınca maç başlar.'), m.code);
+      case 'ice': { const ice = Array.isArray(m.ice) && m.ice.length ? m.ice : null;
+        if (ice) N.iceS = { ice, bitis: Date.now() + Math.max(60, (+m.ttl || 600) - 600) * 1000 };
+        const L = N.iceBekleyen; N.iceBekleyen = []; L.forEach(f => f(ice)); return; }
       case 'start': N.waiting = false; Kit.closeDlg(); Kit.store.set('cevrimici', 1); return emit('start', m.game);
       case 'state': return emit('state', m);
       case 'over': N.rating = m.rating && m.rating.you != null ? m.rating.you : N.rating; Kit.store.del('cevrimici'); return emit('over', m);

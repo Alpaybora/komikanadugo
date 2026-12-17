@@ -23,6 +23,7 @@
   Kit.openDlg = function (html, kind, opts) {
     pauseStart();
     sheet.innerHTML = html; ov.hidden = false; sheet.scrollTop = 0;
+    if (!toastEl.hidden && Kit.yuva) Kit.yuva(toastEl);   // açık bildirim pencerenin altında kalmasın: eski yerine (üste) döner
     Kit.dlg.kind = kind; Kit.dlg.sticky = !!(opts && opts.sticky); Kit.dlg.back = (opts && opts.back) || null;
     const b = sheet.querySelector('[data-focus]'); if (b) b.focus({ preventScroll: true });
   };
@@ -51,10 +52,55 @@
   Kit.on('onay', b => { const cb = confirmCb; confirmCb = null; Kit.closeDlg(); if (cb) cb(b.dataset.val === '1'); });
 
   // ---------- Bildirim ----------
+  // Yazılı bildirim ve uyarılar oyun alanının (#stage) üstüne düşmez (kullanıcı, 17 Aralık 2026: "tüm oyunlarda uyarılar ve bildirimlerin
+  // yazıları oyun alanı dışında bir yerde yazsın. oynamayı engelliyor."). Kit.yuva(e) sabit konumlu bir yazıyı tahtanın dışına yerleştirir.
+  // Yer sırası: durum satırı (dik ekranda tahtanın altı, yatıkta yan sütun; uzun yazı aşağıya, düğmelerin üstüne uzar), tahtanın üstündeki
+  // boşluk, altındaki boşluk, sağ ve sol boşluk. Yazı dokunuşları yutmaz; altındaki düğmeler çalışır. Pencere ya da geçiş sahnesi açıkken
+  // (tahta oynanmıyor) ya da tahta yokken yazı eski yerinde, ekranın üstünde görünür.
+  const kesisir = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const yuvadakiler = new Set();
+  Kit.yuva = function (e) {
+    if (!e) return false;
+    const st = $('#stage'), sr = st && st.getBoundingClientRect ? st.getBoundingClientRect() : null, S = e.style;
+    const bos = () => { e.classList.remove('yuvada'); S.left = S.top = S.width = S.maxHeight = S.maxWidth = ''; yuvadakiler.delete(e); return false; };
+    if (!sr || sr.width < 2 || sr.height < 2 || !ov.hidden || Kit.cineOn) return bos();
+    const vw = window.innerWidth, vh = window.innerHeight, P = 6, app = $('.app'), pad = app ? getComputedStyle(app) : null;
+    const ust = Math.max(P, pad ? parseFloat(pad.paddingTop) || 0 : 0), alt = vh - Math.max(P, pad ? parseFloat(pad.paddingBottom) || 0 : 0);   // çentik ve alt çubuk payı
+    const row = $('.srow'), rr = row && row.getBoundingClientRect ? row.getBoundingClientRect() : null;
+    e.classList.add('yuvada'); yuvadakiler.add(e);
+    S.top = '0px'; S.left = '0px'; S.width = ''; S.maxHeight = ''; S.maxWidth = Math.min(460, vw - 2 * P) + 'px';
+    const dogal = Math.max(60, e.offsetWidth || 0);
+    const adaylar = [];
+    if (rr && rr.width > 60 && rr.height > 0 && rr.top >= ust) adaylar.push({ x: rr.left, w: rr.width, y: rr.top, asagi: 1 });
+    const gw = Math.min(dogal, vw - 2 * P), ox = Math.max(P, Math.min(vw - P - gw, sr.left + sr.width / 2 - gw / 2));
+    adaylar.push({ x: ox, w: gw, y: sr.top - P, asagi: 0 });
+    adaylar.push({ x: ox, w: gw, y: sr.bottom + P, asagi: 1 });
+    const sag = vw - sr.right - 2 * P, sol = sr.left - 2 * P;
+    if (sag >= 120) adaylar.push({ x: sr.right + P, w: Math.min(dogal, sag), y: sr.top, asagi: 1 });
+    if (sol >= 120) adaylar.push({ x: sr.left - P - Math.min(dogal, sol), w: Math.min(dogal, sol), y: sr.top, asagi: 1 });
+    let enIyi = null, enAlan = -1;
+    for (const a of adaylar) {
+      S.maxWidth = 'none'; S.maxHeight = ''; S.width = a.w + 'px'; S.left = a.x + 'px';
+      const h = e.offsetHeight || 0, y = a.asagi ? a.y : a.y - h, alan = a.asagi ? alt - a.y : a.y - ust;
+      const r = { left: a.x, right: a.x + a.w, top: y, bottom: y + h };
+      if (y >= ust - 0.5 && r.bottom <= alt + 0.5 && !kesisir(r, sr)) { S.top = y + 'px'; return true; }
+      if (alan > enAlan) { enAlan = alan; enIyi = { a, h }; }
+    }
+    // Hiçbir yere sığmıyor (çok uzun yazı, çok küçük ekran): en geniş boşluğa konur, yazı o boşlukta kırpılır; tahtaya yine değmez.
+    const a = enIyi.a, y = a.asagi ? a.y : Math.max(ust, a.y - enIyi.h);
+    S.width = a.w + 'px'; S.left = a.x + 'px'; S.top = y + 'px'; S.maxHeight = Math.max(24, a.asagi ? alt - y : a.y - y) + 'px';
+    return true;
+  };
+  addEventListener('resize', () => yuvadakiler.forEach(e => { if (!e.hidden && e.isConnected) Kit.yuva(e); else yuvadakiler.delete(e); }));
   let toastT = 0;
   Kit.toast = function (text, ms, html) {
     if (html) toastEl.innerHTML = text; else toastEl.textContent = text;
-    toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, ms || 3200);
+    toastEl.hidden = false; Kit.yuva(toastEl); clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, ms || 3200);
+  };
+  // Bildirimi kapatır; yazı verilirse yalnız o yazı görünüyorsa kapatır (oyunun kendi geçici uyarısı başka bir bildirimi silmesin).
+  Kit.toastKapat = function (text) {
+    if (toastEl.hidden || (text != null && toastEl.textContent !== text)) return;
+    toastEl.hidden = true; clearTimeout(toastT);
   };
 
   // ---------- Geçiş sahnesi ----------

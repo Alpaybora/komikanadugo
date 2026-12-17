@@ -37,7 +37,7 @@
     { id: 'terstavla', ad: 'Ters Tavla', paket: 'com.alpaybora.terstavla', ikon: '⇆', renk: '#4f81bd', yayin: { android: false, ios: false }, ios: null },
     { id: 'hapis', ad: 'Hapis', paket: 'com.alpaybora.hapis', ikon: '⛓', renk: '#7a3550', yayin: { android: false, ios: false }, ios: null },
     // gizli: oyun kataloğa kayıtlıdır (kendi kopyası çalışsın diye) ama öteki oyunların listesinde ve yerel sorgularında görünmez. Paket kimliği kesinleşip oyun yayına yaklaşınca kaldırılır.
-    { id: 'bizingo', ad: 'Bizingo', paket: 'com.bizingo.bizingo', ikon: '▲', renk: '#1e4442', yayin: { android: false, ios: false }, ios: null, gizli: true },
+    { id: 'bizingo', ad: 'Bizingo', paket: 'com.alpaybora.bizingo', ikon: '▲', renk: '#140e09', yayin: { android: false, ios: false }, ios: null, gizli: true },
     { id: 'komikan', ad: 'Komikan', paket: 'com.alpaybora.komikan', ikon: '◆', renk: '#b3261e', yayin: { android: false, ios: false }, ios: null, gizli: true },
     { id: 'limuzin', ad: 'Limuzin Tavla', paket: 'com.alpaybora.limuzin', ikon: '♜', renk: '#6b4226', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 7 Aralık 2026: mağaza hazırlığında; yayına yaklaşınca gizli kalkar
     { id: 'brade', ad: 'Viking Tavlası', paket: 'com.alpaybora.brade', ikon: '♛', renk: '#3f2715', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 7 Aralık 2026: geliştirmede; yayına yaklaşınca gizli kalkar
@@ -55,6 +55,7 @@
     { id: 'pretwa', ad: 'Pretwa', paket: 'com.alpaybora.pretwa', ikon: '◎', renk: '#7a4a20', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 15 Aralık 2026: prototip çekirdeğe taşındı; yayına yaklaşınca gizli kalkar
     { id: 'yote', ad: 'Yoté', paket: 'com.alpaybora.yote', ikon: '●', renk: '#8a5a2a', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 15 Aralık 2026: prototip çekirdeğe taşındı; yayına yaklaşınca gizli kalkar
     { id: 'surakarta', ad: 'Surakarta', paket: 'com.alpaybora.surakarta', ikon: '∞', renk: '#24406a', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 15 Aralık 2026: prototip çekirdeğe taşındı; yayına yaklaşınca gizli kalkar
+    { id: 'adugo', ad: 'Adugo', paket: 'com.alpaybora.adugo', ikon: '✶', renk: '#0f5a52', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 16 Aralık 2026: Komikan'dan ayrı uygulama (Alpaybora/adugo); yayına yaklaşınca gizli kalkar
   ];
   const sema = id => 'alpaybora-' + id;
 
@@ -115,7 +116,7 @@
   T['sr-ME'] = T.cnr;
   const ANAHTAR = ['baslik', 'alt', 'indir', 'ac', 'yakinda', 'ilk', 'alindi', 'gorev', 'tamam', 'hatir', 'kesfet', 'kazanc', 'kapat', 'd_tintema', 'd_izkapan', 'd_gulbaha', 'd_terstavla', 'd_hapis', 'buyuk', 'buyukTamam', 'don', 'geri', 'd_bizingo',
     'bilgi', 'oku', 'okuOdul', 'bilgiNot', 'okundu', 'b_tintema', 'b_izkapan', 'b_gulbaha', 'b_terstavla', 'b_hapis', 'b_bizingo', 'd_komikan', 'b_komikan',
-    'altSade', 'hatirSade', 'd_limuzin', 'b_limuzin', 'd_brade', 'b_brade', 'd_trictrac', 'b_trictrac', 'd_jacquet', 'b_jacquet', 'd_tabula', 'b_tabula', 'd_hypergammon', 'b_hypergammon', 'd_nackgammon', 'b_nackgammon', 'd_uzunnardi', 'b_uzunnardi', 'd_ikibir', 'b_ikibir', 'd_hollanda', 'b_hollanda', 'd_rustavlasi', 'b_rustavlasi', 'd_kovalama', 'b_kovalama', 'd_mingmang', 'b_mingmang', 'd_pretwa', 'b_pretwa', 'd_yote', 'b_yote', 'd_surakarta', 'b_surakarta'];
+    'altSade', 'hatirSade', 'd_limuzin', 'b_limuzin', 'd_brade', 'b_brade', 'd_trictrac', 'b_trictrac', 'd_jacquet', 'b_jacquet', 'd_tabula', 'b_tabula', 'd_hypergammon', 'b_hypergammon', 'd_nackgammon', 'b_nackgammon', 'd_uzunnardi', 'b_uzunnardi', 'd_ikibir', 'b_ikibir', 'd_hollanda', 'b_hollanda', 'd_rustavlasi', 'b_rustavlasi', 'd_kovalama', 'b_kovalama', 'd_mingmang', 'b_mingmang', 'd_pretwa', 'b_pretwa', 'd_yote', 'b_yote', 'd_surakarta', 'b_surakarta', 'd_adugo', 'b_adugo'];
   // Son 10 anahtar şimdilik yalnız tr ve en'dedir; öteki diller İngilizceye düşer (dil kuralı: tam çeviri en sona).
   T.tr.push('Büyük görev: ağdan gittiğin oyunda bir maç bitir (+{0})', 'Büyük görev tamamlandı', '{0} görevi tamam! Dön ve +{1} inci ödülünü al.', 'Ödülü al');
   T.en.push('Big task: finish a match in the game you visited (+{0})', 'Big task complete', '{0} task done! Go back and claim your +{1} pearls.', 'Claim reward');
@@ -169,6 +170,8 @@
   T.tr.push('Pretwa · halkalarda atlamalı oyun', "Halkalarla örülmüş tahtada dama: komşunun üstünden atlayıp alırsın, alma zorunludur, zincirleme sürer."); T.en.push("Pretwa · jumping game on rings", "Draughts on a board of rings: jump over a neighbour to capture; capturing is compulsory and chains on.");
   T.tr.push('Yoté · elden taş koymalı Batı Afrika oyunu', "Taşlarını istediğin an tahtaya koy ya da yürüt. Atlayıp alan, rakibin bir taşını daha kaldırır."); T.en.push("Yoté · the West African placement game", "Place stones from your hand or move them. Capture by jumping, and remove one more enemy stone each time.");
   T.tr.push('Surakarta · halkalar boyunca alma oyunu', "Taşlar bir adım yürür; almak için halkalardan dolaşan uzun bir yol çizersin. Bütün taşlarını alan kazanır."); T.en.push("Surakarta · capture along the loops", "Stones step one square; to capture, you travel a long path around the loops. Take every enemy stone to win.");
+  // d_adugo, b_adugo (16 Aralık 2026): yalnız tr ve en; öteki diller İngilizceye düşer.
+  T.tr.push('Adugo · jaguar köpekleri avlar', "Pantanal'da Bororo halkının av oyunu. Bir yanda tek jaguar, öbür yanda on dört köpek: jaguar atlayarak köpek yakalar, köpekler onu kıstırmaya çalışır."); T.en.push("Adugo · the jaguar hunts the dogs", "The Bororo people's hunt game from the Pantanal. One jaguar against fourteen dogs: the jaguar captures by jumping, the dogs try to trap it.");
   function dil() {
     let l = (typeof I18N !== 'undefined' && I18N && I18N.lang) || (typeof document !== 'undefined' && document.documentElement.lang) || 'tr';
     if (T[l]) return l; l = String(l).split('-')[0]; return T[l] ? l : 'en';

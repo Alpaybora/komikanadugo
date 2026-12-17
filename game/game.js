@@ -44,6 +44,10 @@
   const SR = [['iznik_fildisi', 'safir_lacivert', 'İznik fildişi ve safir'], ['buz_porselen', 'obsidyen_bakir', 'Buz porseleni ve obsidyen'], ['opal_bahce', 'deniz_camgobegi', 'Opal bahçe ve deniz camgöbeği'],
     ['gunbatimi_kehribar', 'erguvan_sedef', 'Gün batımı kehribarı ve erguvan'], ['mercan_seramik', 'yesim_sir', 'Mercan ve yeşim'], ['toprak_karisimi', 'gece_mercani', 'Toprak ve gece mavisi']];
   const TAS = { std: { name: tx('Klasik'), desc: tx('Krem köpekler, benekli puma.'), price: 0 } };
+  if(location.protocol!=='file:') import('../kit/glb3d.js').then(m=>m.tasCifti()).then(img=>{
+    TAS.std.img=img;
+    if(S?.G)S.render();
+  }).catch(e=>console.warn('GLB',e));
   SR.forEach((s, i) => { TAS['sr0' + (i + 1)] = { name: tx('Seramik') + ' · ' + tx(s[2]), desc: tx('El sırlı seramik taşlar, metal halkalı.'), price: 60, g: 'sera', img: [img('game/img/seramik/' + s[0] + '.webp'), img('game/img/seramik/' + s[1] + '.webp')] }; });
   TK.forEach(x => { const y = MasaTakim.yol(x); TAS['tk_' + x.id] = { name: x.ad[dil()].replace(/ takımı| set/, '') + ' · ' + tx('taşlar'), desc: x.not[dil()], price: 60, g: 'tk', img: y.tasGorsel.map(img) }; });
   const tasRec = () => { const r = rec(); r.tas = r.tas || { own: ['std'], on: 'std' }; if (!TAS[r.tas.on]) r.tas.on = 'std'; return r.tas; };

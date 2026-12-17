@@ -10,6 +10,11 @@
   "cekirdek": true,
   "duzen": true,
   "seramik": true,
-  "takim": true
- }
+  "takim": true,
+  "glb3d": true
+ },
+ "esyalar": [
+  "glb.pul.and.b",
+  "glb.pul.and.a"
+ ]
 }

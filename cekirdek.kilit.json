@@ -1,6 +1,6 @@
 {
  "not": "Bu dosyayı araclar/kur.js yazar. Aşağıdaki dosyalar ortak depodan gelir (github.com/Alpaybora/alpaybora-cekirdek); oyunun içinde elle düzenlenmez.",
- "surum": "46",
+ "surum": "51",
  "dosyalar": {
   "kit/alpaybora-network.js": {
    "modul": "ag",
@@ -365,8 +365,52 @@
   "game/glb/tasp/nordik.json": {
    "modul": "takim",
    "ozet": "6148784a3cc36d5e"
+  },
+  "kit/vendor/MESHOPT-MIT-LICENSE.txt": {
+   "modul": "glb3d",
+   "ozet": "f2876d879acb0e98"
+  },
+  "kit/vendor/THREE-MIT-LICENSE.txt": {
+   "modul": "glb3d",
+   "ozet": "4dc3ae0b66e7da37"
+  },
+  "kit/vendor/addons/BufferGeometryUtils.js": {
+   "modul": "glb3d",
+   "ozet": "c6ee6893d475c2f4"
+  },
+  "kit/vendor/addons/GLTFLoader.js": {
+   "modul": "glb3d",
+   "ozet": "a1781f2ac3c18732"
+  },
+  "kit/vendor/addons/meshopt_decoder.module.js": {
+   "modul": "glb3d",
+   "ozet": "01f48524f4bac614"
+  },
+  "kit/vendor/three.module.min.js": {
+   "modul": "glb3d",
+   "ozet": "3e690ac7d180b0aa"
+  },
+  "kit/glb3d.js": {
+   "modul": "glb3d",
+   "ozet": "26e993ea01edf588"
+  },
+  "tools/ios-sdk.py": {
+   "modul": "ios-sdk",
+   "ozet": "5b293938b9f036f4"
+  },
+  "game/esya/glb.pul.and.b.glb": {
+   "modul": "esya",
+   "ozet": "aade2f31d890c43d"
+  },
+  "game/esya/glb.pul.and.a.glb": {
+   "modul": "esya",
+   "ozet": "b4f2e0adc7e0b4b3"
+  },
+  "game/esya/katalog.json": {
+   "modul": "esya",
+   "ozet": "4ac50702ca9c489b"
   }
  },
  "bekleyen": {},
- "gonderim": "e7695be"
+ "gonderim": "99ed2da"
 }

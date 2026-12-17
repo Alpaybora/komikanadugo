@@ -28,7 +28,7 @@ jobs:
     # Dakika tasarrufu (kullanıcı, 28 Kasım 2026: "github action limitlerine takılmadan"): gönderimde yalnız commit mesajında [derle] varsa,
     # ya da Actions > Run workflow ile elle başlatılınca çalışır.
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[derle]') }}
-    runs-on: xcode-27   # Apple, 28 Nisan 2026'dan beri en az iOS 26 SDK ister; macos-15 imajındaki en yeni Xcode 16.4'tür (yerli.json)
+    runs-on: xcode-27
     env:
       HAZIR: ${{ secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
       GSI: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
@@ -41,16 +41,7 @@ jobs:
         with:
           node-version: 22
       - name: Xcode ve SDK denetimi
-        # En yeni SDK ile derlenir (kullanıcı, 30 Kasım 2026): xcode-27 koşucusu iOS 27 SDK verir. Apple'ın bugünkü alt sınırı iOS 26 SDK'dır.
-        # Koşucu etiketi yanlışsa (örneğin macos-15: en yeni Xcode 16.4) derleme eski SDK ile sessizce sürer; burada erken düşsün.
-        run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
-          xcodebuild -version
-          SDK=$(xcodebuild -showsdks | sed -n 's/.*-sdk iphoneos\([0-9][0-9.]*\).*/\1/p' | sort -V | tail -1)
-          echo "iPhoneOS SDK: $SDK"
-          if [ -z "$SDK" ] || [ "${SDK%%.*}" -lt 27 ]; then
-            echo "::error::iOS SDK ${SDK:-bulunamadı}; En yeni SDK 27 bekleniyor (App Store'un alt sınırı 26). Koşucu etiketi xcode-27 olmalı (yerli.json)."; exit 1
-          fi
+        run: python3 "$GITHUB_WORKSPACE/tools/ios-sdk.py" --active
       - run: npm install --no-audit --no-fund
       - name: Firebase ölçümü (yalnız GoogleService-Info.plist gizlisi varsa)
         if: env.GSI != ''
@@ -71,9 +62,11 @@ jobs:
         run: |
           set -o pipefail
           echo "::warning::Apple gizlileri tanımlı değil; imzasız IPA üretildi, TestFlight'a yüklenmedi."
+          set -eo pipefail
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive | tail -30
+          python3 "$GITHUB_WORKSPACE/tools/ios-sdk.py" --archive "build/App.xcarchive" || exit 1
           mkdir -p Payload && cp -R build/App.xcarchive/Products/Applications/App.app Payload/
           zip -qr komikan.ipa Payload
           echo "IMZA=imzasiz" >> $GITHUB_ENV
@@ -89,8 +82,10 @@ jobs:
           set -eo pipefail
           KEY=$RUNNER_TEMP/AuthKey.p8; printf '%s\n' "$ASC_KEY_P8" > "$KEY"
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          set -eo pipefail
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
             -archivePath $RUNNER_TEMP/Komikan.xcarchive DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic $AUTH archive | tail -40
+          python3 "$GITHUB_WORKSPACE/tools/ios-sdk.py" --archive "$RUNNER_TEMP/Komikan.xcarchive" || exit 1
           cat > $RUNNER_TEMP/export.plist <<PL
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

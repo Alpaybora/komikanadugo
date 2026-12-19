@@ -14,7 +14,7 @@ def css(m):
     return '<style>\n' + re.sub(r'url\(([^)]*)\)', u, c) + '\n</style>'
 h = re.sub(r'<link rel="stylesheet" href="([^"?]+)(?:\?v=\d+)?">', css, h)
 imgs = {}
-for d in ('game/img/seramik', 'game/img/tas', 'game/img/tahta'):
+for d in ('game/img/seramik', 'game/img/tas', 'game/img/tahta', 'game/img/zemin'):
     for n in sorted(os.listdir(W + d)):
         if n.endswith('.webp'): imgs[d + '/' + n] = b64(W + d + '/' + n, 'image/webp')
 h = h.replace('<link rel="icon" href="icon.svg" type="image/svg+xml">', '<link rel="icon" href="' + b64(W + 'icon.svg', 'image/svg+xml') + '">')

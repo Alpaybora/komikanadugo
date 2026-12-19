@@ -221,4 +221,7 @@ addLang('en', {
   "Alıştırma ücretsizdir. Seviyeli maça <i class=\"akce\"></i> ile girilir; kazanan girişin {0} katını alır. Kazandıkça üst seviyeler açılır; rakip güçlenir, süre kısalır.": "Practice is free. A level match costs <i class=\"akce\"></i> to enter; the winner gets {0} times the entry. Winning unlocks higher levels: the opponent gets stronger and the timer shorter.",
   "Rakip derin düşünür, süre kısalır. İpucu yalnız hangi taşın oynanacağını söyler. Taraflar her rauntta değişir; maç 2 raunt kazananın.": "The opponent thinks deeper and the timer gets shorter. Hints only tell which piece to move. Sides switch every round; first to 2 rounds wins.",
   "Gidilebilir noktalar gösterilmez; ipucu yalnız hangi taşın oynanacağını söyler. Süre en kısa. Maç 2 raunt kazananın.": "Reachable points are hidden; hints only tell which piece to move. Shortest timer. First to 2 rounds wins.",
+  "Arka zemin": "Backgrounds",
+  "Takım tahtaları": "Set boards",
+  "Klasik tahtalar": "Classic boards"
 });

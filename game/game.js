@@ -240,8 +240,10 @@
       + ids.map(id => '<div class="it">' + tasPrev(id) + '<div class="tx"><b>' + esc(TAS[id].name) + '</b><small>' + esc(TAS[id].desc) + '</small></div>' + useBtn(T.on === id, 'kmk-tas', id, TAS[id].price, tasOwns(id)) + '</div>').join('') + '</div></div>';
   }
   function seriRaf(only) {
-    return SERI.filter(x => !only || x[0] === only).map(([seri, ad]) => {
-      const ids = Object.keys(SETS).filter(id => SETS[id].seri === seri && (seri !== 'mevsim' || mevsim() || E.owns(id)));
+    // shopTumTahta: false olduğundan çekirdeğin "Bütün tahtalar" rafı yok; her tahta burada bir kez görünür: serisiz tahtalar "Klasik tahtalar",
+    // takım tahtaları (tk_) "Takım tahtaları" rafında.
+    return [['klasik', tx('Klasik tahtalar')]].concat(SERI, [['tk', tx('Takım tahtaları')]]).filter(x => !only || x[0] === only).map(([seri, ad]) => {
+      const ids = Object.keys(SETS).filter(id => (seri === 'tk' ? /^tk_/.test(id) : seri === 'klasik' ? !/^tk_/.test(id) && !SERI.some(x => x[0] === SETS[id].seri) : SETS[id].seri === seri) && (seri !== 'mevsim' || mevsim() || E.owns(id)));
       if (!ids.length) return '';
       return '<div class="fld"><span>' + ad + ' <small class="cnt">' + ids.filter(id => E.owns(id)).length + ' / ' + ids.length + '</small></span><div class="shop grid">' + ids.map(id => '<div class="it">' + swSet(id) + '<div class="tx"><b>' + esc(SETS[id].name) + '</b></div>'
         + (E.p.set === id ? '<button class="btn sm" type="button" disabled>' + tx('Kullanılıyor') + '</button>' : '<button class="btn sm' + (E.owns(id) ? ' pri' : '') + '" data-act="set" data-val="' + id + '" type="button">' + (E.owns(id) ? tx('Kullan') : tx('Al') + ' <span class="cost"><i class="inci"></i> ' + E.ip(SETS[id].price) + '</span>') + '</button>') + '</div>').join('') + '</div>'
@@ -311,9 +313,21 @@
     let u = G.hist.pop(); while (G.hist.length && u.st.turn !== G.side[0] && G.mode === 'ai') u = G.hist.pop();
     R.unplay(G, u); ui.sel = -1; ui.hint = null;
   }
+  // Arka zemin ve Çarşı sekmeleri (çekirdek 58): her eşya türü ayrı sekme. Arka zemin (MasaZemin, masa-zemin modülü) ve İfadeler (Kit.ek)
+  // rafları çekirdekten gelir; seçim r.zem kaydında ({ own, on, fxOff }, yoksa "Açık ekran"). Koleksiyonum da aynı türlere ayrılır.
+  const zemRec = () => { const r = rec(); r.zem = r.zem || { own: [], on: 'acik' }; return r.zem; };
+  function sahipKat(k) {   // Koleksiyonum türleri; zemin ve ifade çekirdekten dolar
+    if (k === 'tas') return tasRaf(true);
+    if (k !== 'tahta') return '';
+    const ids = Object.keys(SETS).filter(id => E.owns(id));
+    return '<div class="fld"><span>' + tx('Tahtalar') + ' <small class="cnt">' + ids.length + ' / ' + Object.keys(SETS).length + '</small></span><div class="shop">'
+        + ids.map(id => '<div class="it">' + swSet(id) + '<div class="tx"><b>' + esc(SETS[id].name) + '</b></div>' + (E.p.set === id ? '<button class="btn sm" type="button" disabled>' + tx('Kullanılıyor') + '</button>' : '<button class="btn sm pri" data-act="set" data-val="' + id + '" type="button">' + tx('Kullan') + '</button>') + '</div>').join('') + '</div></div>';
+  }
+  const KATLAR = [['one', 'Öne çıkan'], ['tahta', 'Tahtalar'], ['tas', 'Taşlar']].concat(window.MasaZemin ? [['zemin', 'Arka zemin']] : [], Kit.ek ? [['ifade', 'İfadeler']] : [], [['inci', 'İnci ve üyelik']]);
+  const SKATLAR = () => [['tahta', 'Tahtalar'], ['tas', 'Taşlar']].concat(window.MasaZemin ? [['zemin', 'Arka zemin']] : [], Kit.ek && Kit.ek.sahipRaf ? [['ifade', 'İfadeler']] : []);
   window.GAME = {
     noDice: true, setPreview: id => swSet(id),
-    shopCats: [['one', 'Öne çıkan'], ['tahta', 'Tahtalar'], ['tas', 'Taşlar'], ['inci', 'İnci ve üyelik']],
+    shopCats: KATLAR, shopSerit: true, shopTumTahta: false,
     name: 'KOMİKAN',
     mark: '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1.5 21 10.5 12 19.5 3 10.5Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="10.5" r="3" fill="currentColor"/></svg>',
     stages: R.STAGES.map(x => x && Object.assign(x, { name: tx(x.name) })), ligs: R.LIGS.map(x => x && Object.assign(x, { name: tx(x.name), desc: tx(x.desc) })), sets: SETS,
@@ -331,14 +345,11 @@
       if (cat === 'one') return (mevsim() ? seriRaf('mevsim') : '') + takimRaf({ eksik: true, en: 2 }) + tasRaf(false, 'sera');
       if (cat === 'tahta') return seriRaf() + takimRaf();
       if (cat === 'tas') return tasRaf();
-      if (cat === 'inci') return (S.bedavaInci ? S.bedavaInci() : '') + (Kit.ek ? Kit.ek.raf() : '');
+      if (cat === 'inci') return S.bedavaInci ? S.bedavaInci() : '';
+      if (cat === 'zemin' || cat === 'ifade') return '';   // çekirdek: MasaZemin.raf(), Kit.ek.raf()
       return '';
     },
-    sahip: () => {
-      const ids = Object.keys(SETS).filter(id => E.owns(id));
-      return '<div class="fld"><span>' + tx('Tahtalar') + ' <small class="cnt">' + ids.length + ' / ' + Object.keys(SETS).length + '</small></span><div class="shop">'
-        + ids.map(id => '<div class="it">' + swSet(id) + '<div class="tx"><b>' + esc(SETS[id].name) + '</b></div>' + (E.p.set === id ? '<button class="btn sm" type="button" disabled>' + tx('Kullanılıyor') + '</button>' : '<button class="btn sm pri" data-act="set" data-val="' + id + '" type="button">' + tx('Kullan') + '</button>') + '</div>').join('') + '</div></div>' + tasRaf(true);
-    },
+    sahip: () => sahipKat('tahta') + sahipKat('tas'), sahipCats: SKATLAR, sahipCat: sahipKat,
     hediyeler: () => { const L = []; Object.keys(SETS).forEach(id => { if (SETS[id].price > 0) L.push({ k: 'set', id, g: tx('Tahtalar'), name: SETS[id].name, price: SETS[id].price, prev: swSet(id) }); });
       Object.keys(TAS).forEach(id => { if (TAS[id].price > 0) L.push({ k: 'pul', id, g: tx('Taşlar'), name: TAS[id].name, price: TAS[id].price, prev: tasPrev(id) }); }); return L; },
     hediyeSahip: (k, id) => (k === 'set' ? E.owns(id) : tasOwns(id)),
@@ -363,6 +374,11 @@
     },
     mount(shell) {
       S = shell; paintStars(); tasRec();
+      if (window.MasaZemin) {
+        MasaZemin.kur({ kayit: zemRec, kaydet: () => E.save(), ode: n => S.pay(n), hepsi: () => !!E.p.full, vip: () => !!(Kit.vip && Kit.vip.gorunum()),
+          vipGoster: () => { if (Kit.vip && Kit.vip.show) Kit.vip.show(); }, img, olc, sonra: () => { Kit.sfx('take'); refresh(); } });
+        const ap0 = E.applySet; E.applySet = function () { const r = ap0.apply(this, arguments); MasaZemin.uygula(); return r; };   // ilerleme sıfırlanınca, üyelik değişince
+      }
       const grant0 = E.grant; E.grant = function (p) { grant0.apply(this, arguments); if (p && p.give) { giveAll(p.give); if (S.G) S.render(); } };
       svg = Kit.svgEl('svg', { id: 'board', viewBox: '0 0 480 660', preserveAspectRatio: 'xMidYMid meet', role: 'group', 'aria-label': tx('Oyun tahtası') }, $('#stage'));
       svg.addEventListener('click', e => { const c = e.target.closest('[data-cell]'); if (c) tap(+c.dataset.cell); });

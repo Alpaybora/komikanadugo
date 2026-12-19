@@ -359,19 +359,44 @@
   // ---------- Çarşı ----------
   // Çarşı ile "Sahip olduklarım" arasında sekme (kullanıcı, 19 Kasım 2026). Oyun GAME.sahip() ile kendi listesini verir.
   const shopTabs = on => GAME.sahip ? '<div class="dtabs" role="tablist"><button type="button" role="tab" data-act="carsi" aria-selected="' + (on === 'carsi') + '"' + (on === 'carsi' ? ' class="on"' : '') + '>' + CARSI() + '</button><button type="button" role="tab" data-act="sahip" aria-selected="' + (on === 'sahip') + '"' + (on === 'sahip' ? ' class="on"' : '') + '>' + tx('Koleksiyonum') + '</button></div>' : '';
+  // Koleksiyonum sekmeleri (çekirdek 58, Bizingo'dan): oyun GAME.sahipCats ([[kimlik, ad, çarşı sekmesi?]] ya da onu veren işlev) ve
+  // GAME.sahipCat(kimlik) verirse Koleksiyonum da türlere ayrılır; şeridi ve seçimi çekirdek tutar. Oyun bir tür için boş dönerse
+  // 'ifade' (Kit.ek) ve 'zemin' (MasaZemin) çekirdekten dolar; yine boşsa "Çarşıda gör" düğmeli boş durum yazılır.
+  // sahipCats vermeyen oyunda Koleksiyonum eskisi gibi GAME.sahip() çıktısıdır.
+  const sahipCats = () => { const L = typeof GAME.sahipCats === 'function' ? GAME.sahipCats() : GAME.sahipCats; return Array.isArray(L) ? L.filter(c => c && c[0]) : null; };
+  const BOS_SAHIP = { ifade: 'Henüz ifade paketin yok.', zemin: 'Henüz arka zeminin yok.' };
+  function sahipGovde() {
+    const L = sahipCats(); if (!L || !L.length) return GAME.sahip();
+    if (!L.some(c => c[0] === S.sahipCat)) S.sahipCat = L[0][0];
+    const k = S.sahipCat, c = L.find(x => x[0] === k);
+    let h = GAME.sahipCat ? GAME.sahipCat(k) || '' : '';
+    if (!h && k === 'ifade' && Kit.ek && Kit.ek.sahipRaf) h = Kit.ek.sahipRaf();
+    if (!h && k === 'zemin' && window.MasaZemin) h = MasaZemin.raf(true);
+    if (!h) h = '<p class="note">' + tx(BOS_SAHIP[k] || 'Bu türde henüz eşyan yok.') + '</p><p><button class="btn sm pri" data-act="ckat" data-val="' + esc(c[2] || k) + '" type="button">' + tx('Çarşıda gör') + '</button></p>';
+    return tabStrip(L, k, 'sahip-kat') + h;
+  }
   function showOwned(msg) {
-    Kit.openDlg('<h2 id="dlgT">' + tx('Koleksiyonum') + '</h2>' + shopTabs('sahip') + (msg ? '<p class="warn">' + msg + '</p>' : '') + balance() + GAME.sahip()
+    Kit.openDlg('<h2 id="dlgT">' + tx('Koleksiyonum') + '</h2>' + shopTabs('sahip') + (msg ? '<p class="warn">' + msg + '</p>' : '') + balance() + sahipGovde()
       + '<div class="foot"><button class="btn" data-act="carsi" type="button">' + (GAME.shopBack || tx('Çarşıya git')) + '</button><button class="btn pri" data-act="kapat" type="button" data-focus>' + tx('Kapat') + '</button></div>', 'sahip');
+    seritOrtala();
   }
   S.showOwned = showOwned; S.showDaily = showDaily;
   Kit.on('sahip', () => showOwned());
+  Kit.on('sahip-kat', b => { S.sahipCat = b.dataset.val; showOwned(); const sc = Kit.$('#sheet'); if (sc) sc.scrollTop = 0; });
   // Kategorili çarşı (kullanıcı, 20 Kasım 2026: "çarşı aşağı doğru çok uzun; kullanıcı derli toplu görsün, kullanımı olabildiğince basit"):
   // oyun GAME.shopCat(kat) verirse çarşı üstte sabit sekmelerle 6 kategoriye bölünür; uzun listeler küçük kartlı ızgaradır.
   const SHOPCATS = (GAME.shopCats || [['one', 'Öne çıkan'], ['tahta', 'Tahtalar'], ['zemin', 'Zeminler'], ['pul', 'Pul ve zar'], ['av', 'Avatar'], ['ses', 'Sesler'], ['inci', 'İnci ve üyelik']]).slice();   // GAME.shopCats: oyun kendi sekme listesini verir (Bizingo: Tintema düzeni)
   const CARSI = () => GAME.shopTitle || tx('Çarşı');   // GAME.shopTitle: pencerenin ve sekmenin adı (Bizingo: Mağaza)
   if (!window.KitVitrin && window.AlpayboraNetwork) SHOPCATS.push(['ag', '']);   // Keşfet: başlığı ağ modülünün kendi çevirisinden gelir
   const shopCats = () => (GAME.noDice && !GAME.shopCats ? SHOPCATS.flatMap(c => c[0] === 'pul' ? [['pul', 'Pul'], ['piyon', 'Piyon']] : [c]) : SHOPCATS);   // zarsız oyun: Pul ve Piyon ayrı sekme (İzkapan'dan)
-  const catTabs = cat => '<div class="ctabs" role="tablist">' + shopCats().map(c => '<button type="button" role="tab" data-act="ckat" data-val="' + c[0] + '" aria-selected="' + (c[0] === cat) + '"' + (c[0] === cat ? ' class="on"' : '') + '>' + (c[0] === 'ag' ? AG.sekme() : tx(c[1])) + '</button>').join('') + '</div>';
+  // Sekme şeridi (çekirdek 58): GAME.shopSerit verilirse sekmeler her ekranda tek satır, yana kayan şerittir (44 px dokunma hedefi, kit.css .ctabs.serit);
+  // vermeyen oyunda eskisi gibi ızgara. Seçili sekme şerit taşınca ortaya kaydırılır (seritOrtala).
+  const tabStrip = (L, cat, act) => '<div class="ctabs' + (GAME.shopSerit ? ' serit' : '') + '" role="tablist">' + L.map(c => '<button type="button" role="tab" data-act="' + act + '" data-val="' + c[0] + '" aria-selected="' + (c[0] === cat) + '"' + (c[0] === cat ? ' class="on"' : '') + '>' + (c[0] === 'ag' && act === 'ckat' ? AG.sekme() : tx(c[1])) + '</button>').join('') + '</div>';
+  const catTabs = cat => tabStrip(shopCats(), cat, 'ckat');
+  function seritOrtala() {
+    const c = Kit.$('#sheet .ctabs'), b = c && c.querySelector('button.on');
+    if (b && c.scrollWidth > c.clientWidth) c.scrollLeft = Math.max(0, b.offsetLeft - (c.clientWidth - b.offsetWidth) / 2);
+  }
   Kit.on('ckat', b => { S.shopCat = b.dataset.val; showShop(null, true); });
   // İnci yetmeyince oyuncu doğrudan satın almaya yönlendirilir (kullanıcı, 27 Kasım 2026: "yeterli paran ya da incin yok; hemen satın alma ve ödemeye doğru yönlendir").
   // need: gereken inci (indirimsiz); yine: ödeme bitince yarım kalan işi tamamlayan işlev. Eksiği kapatan en küçük paket öne çıkar; tek dokunuş ödeme ekranını açar.
@@ -436,6 +461,8 @@
       Kit.toast(yine && !geri ? tx('İnci eklendi, alışverişin tamamlandı.') : tx('İnci eklendi. Kaldığın yerden sürdürebilirsin.'), 3200);
     }); });
   Kit.on('eksik-carsi', () => { eksikYine = null; S.shopCat = 'inci'; showShop('', true); });
+  // Oyun bir sekme için raf vermezse çekirdeğin ortak rafı (çekirdek 58): 'ifade' Kit.ek ifade paketleri, 'zemin' MasaZemin arka zeminleri.
+  const varsayilanRaf = cat => (cat === 'ifade' && Kit.ek && Kit.ek.raf ? Kit.ek.raf() : cat === 'zemin' && window.MasaZemin ? MasaZemin.raf() : '');
   function showShop(msg, top) {
     const cat = GAME.shopCat && S.shopCat !== 'hepsi' ? (S.shopCat || 'one') : null   /* 'hepsi': eski tek sayfa (sınamalar için) */, sc = Kit.$('#sheet'), keep = !top && Kit.dlg.kind === 'carsi' && sc ? sc.scrollTop : 0;
     const C = E.cfg, sets = Object.keys(E.sets).map(id => {
@@ -454,12 +481,13 @@
       Kit.openDlg('<h2 id="dlgT">' + CARSI() + '</h2>' + shopTabs('carsi') + balance() + catTabs(cat) + (msg ? '<p class="warn">' + msg + '</p>' : '')
         + (cat === 'one' || cat === 'ag' ? agVitrin(cat) : '')
         + (cat === 'one' ? (E.dailyDue() ? dailyBanner() : '') + (Kit.vip ? Kit.vip.banner() : '') : '')
-        + (cat === 'ag' ? '' : GAME.shopCat(cat))   /* Keşfet yalnız Oyun Ağı'dır; oyunun rafları girmez */
-        + (cat === 'tahta' ? '<div class="fld"><span>' + tx('Bütün tahtalar') + '</span><div class="shop grid">' + sets + '</div></div>' : '')
+        + (cat === 'ag' ? '' : GAME.shopCat(cat) || varsayilanRaf(cat))   /* Keşfet yalnız Oyun Ağı'dır; oyunun rafları girmez */
+        + (cat === 'tahta' && GAME.shopTumTahta !== false ? '<div class="fld"><span>' + tx('Bütün tahtalar') + '</span><div class="shop grid">' + sets + '</div></div>' : '')   /* GAME.shopTumTahta === false: oyun tahtalarını kendi raflarında bir kez gösterir */
         + (cat === 'inci' ? (Kit.vip ? Kit.vip.banner() : '') + akceRow + magaza : '')
         + (cat === 'ag' && AG ? '<div class="fld"><span>' + AG.baslik() + '</span>' + AG.kesifHtml() + '</div>' : '')
         + foot, 'carsi', { back: backToResult() });
       if (keep && sc) sc.scrollTop = keep;
+      seritOrtala();
       return;
     }
     Kit.openDlg('<h2 id="dlgT">' + CARSI() + '</h2>' + shopTabs('carsi') + (msg ? '<p class="warn">' + msg + '</p>' : '') + balance() + (E.dailyDue() ? dailyBanner() : '')

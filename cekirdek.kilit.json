@@ -1,6 +1,6 @@
 {
  "not": "Bu dosyayı araclar/kur.js yazar. Aşağıdaki dosyalar ortak depodan gelir (github.com/Alpaybora/alpaybora-cekirdek); oyunun içinde elle düzenlenmez.",
- "surum": "56",
+ "surum": "58",
  "dosyalar": {
   "kit/alpaybora-network.js": {
    "modul": "ag",
@@ -36,7 +36,7 @@
   },
   "kit/ek.js": {
    "modul": "cekirdek",
-   "ozet": "9fa7aa16faf05533"
+   "ozet": "e8d8f002e54feeeb"
   },
   "kit/fonts.css": {
    "modul": "cekirdek",
@@ -64,7 +64,7 @@
   },
   "kit/kit.css": {
    "modul": "cekirdek",
-   "ozet": "be4d2871fe692445"
+   "ozet": "f768bb08e37bc6a2"
   },
   "kit/native.js": {
    "modul": "cekirdek",
@@ -80,7 +80,7 @@
   },
   "kit/shell.js": {
    "modul": "cekirdek",
-   "ozet": "6a1c5768fa34ae00"
+   "ozet": "5d1bee9d1cdc861b"
   },
   "kit/ui.js": {
    "modul": "cekirdek",
@@ -92,7 +92,7 @@
   },
   "kit/lang/en.js": {
    "modul": "cekirdek",
-   "ozet": "ea1e9567df1861c4"
+   "ozet": "2d67795fcece2358"
   },
   "kit/fonts/figtree-latin-400-normal.woff2": {
    "modul": "cekirdek",
@@ -402,6 +402,46 @@
    "modul": "masa3b",
    "ozet": "e8679785fe7981b5"
   },
+  "game/masa-zemin.js": {
+   "modul": "masa-zemin",
+   "ozet": "e81a8c2f9e706a7a"
+  },
+  "game/img/zemin/zemin_ceviz.webp": {
+   "modul": "masa-zemin",
+   "ozet": "efb42e63b5565b02"
+  },
+  "game/img/zemin/zemin_cini.webp": {
+   "modul": "masa-zemin",
+   "ozet": "4eae1ac9566aab60"
+  },
+  "game/img/zemin/zemin_cuha.webp": {
+   "modul": "masa-zemin",
+   "ozet": "f2c56bb0b2d82d2a"
+  },
+  "game/img/zemin/zemin_damask.webp": {
+   "modul": "masa-zemin",
+   "ozet": "ddba921bd88889bf"
+  },
+  "game/img/zemin/zemin_deniz.webp": {
+   "modul": "masa-zemin",
+   "ozet": "6fc80622e8835124"
+  },
+  "game/img/zemin/zemin_kahve.webp": {
+   "modul": "masa-zemin",
+   "ozet": "580b791e018309eb"
+  },
+  "game/img/zemin/zemin_v_obsidyen.webp": {
+   "modul": "masa-zemin",
+   "ozet": "cc50e23a0631fe19"
+  },
+  "game/img/zemin/zemin_v_saray.webp": {
+   "modul": "masa-zemin",
+   "ozet": "1a88525a76b5cede"
+  },
+  "game/img/zemin/zemin_v_zumrut.webp": {
+   "modul": "masa-zemin",
+   "ozet": "b2dab289e2b53a8f"
+  },
   "tools/ios-sdk.py": {
    "modul": "ios-sdk",
    "ozet": "5b293938b9f036f4"
@@ -440,5 +480,5 @@
   }
  },
  "bekleyen": {},
- "gonderim": "ee74ba6"
+ "gonderim": "083a0ef"
 }

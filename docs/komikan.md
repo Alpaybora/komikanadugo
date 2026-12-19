@@ -42,6 +42,7 @@ Geliştirici: Alpaybora · Aşama: 5 (kurallar, eğitim, seviyeler, rakip ve aç
 - Depo adı `komikanadugo` ve herkese açık; tarife göre `Alpaybora/Komikan` (özel) açılabilir.
 
 ## Durum
+- 19 Aralık 2026 (çekirdek 58): arka zemin (masa-zemin modülü; Açık ekran bedava, desenli 40, canlı manzara 60 inci, Kulüp zeminleri VIP) ve Çarşı'da her eşya türü ayrı sekme (Tahtalar, Taşlar, Arka zemin, İfadeler, İnci ve üyelik; yana kayan şerit). Koleksiyonum da aynı türlere ayrıldı; serisiz (klasik) ve takım tahtaları Tahtalar sekmesinde kendi raflarında.
 - Yapıldı (15 Aralık 2026): Adugo çıkarıldı; geçersiz hamle açıklamaları; Zor ve Usta'da kısa ipucu; 3B açılış ve Alpaybora imzası; ortak çekirdek 40'a güncellendi (ayrılmış oyuncu adları dahil); TELIF.md ve bu belge; testler 1000 rastgele oyun ve rakip hamle süresiyle genişledi.
 - 15 Aralık 2026 (kullanıcı kararı): "Kumarhane masası" tahtası çıkarıldı; seçili eski kayıt varsayılan tahtaya döner.
 - 15 Aralık 2026, yol haritası denetimi (`npm test`: 79 kural + 30 açılış sınaması + çekirdek denetimi):

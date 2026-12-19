@@ -12,7 +12,8 @@
   "seramik": true,
   "takim": true,
   "glb3d": true,
-  "masa3b": true
+  "masa3b": true,
+  "masa-zemin": true
  },
  "esyalar": [
   "glb.pul.and.b",

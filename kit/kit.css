@@ -283,6 +283,11 @@ button,select,textarea{font:inherit;color:inherit}
 @media (min-width:620px){.ctabs{grid-template-columns:repeat(7,1fr)}}
 .ctabs button{min-height:38px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.15}
 .ctabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+/* Sekme şeridi (çekirdek 58, GAME.shopSerit): her ekranda tek satır, yana kayan; 44 px dokunma hedefi. Izgara ve ortak-duzen.css kuralları ezilir. */
+#sheet .ctabs.serit,.ctabs.serit{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-padding-inline:8px}
+#sheet .ctabs.serit::-webkit-scrollbar,.ctabs.serit::-webkit-scrollbar{display:none}
+#sheet .ctabs.serit button,.ctabs.serit button{flex:0 0 auto;min-height:44px;min-width:44px;padding:6px 14px;white-space:nowrap}
+#sheet .ctabs.serit button br,.ctabs.serit button br{display:none}
 .shop.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
 .shop.grid .it{flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:6px;padding:9px 6px}
 .shop.grid .it .tx{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0}

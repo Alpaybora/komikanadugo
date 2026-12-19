@@ -129,10 +129,14 @@
     { id: 'emoD', ad: tx('Dünya paketi'), e: ['🌍', '🌸', '🏮', '🎎', '🎻', '🥁', '🪭', '🎊'], fiyat: 40 },
     { id: 'emoH', ad: tx('Hayvanlar paketi'), e: ['🐈', '🦊', '🐢', '🦉', '🐬', '🦁', '🐝', '🦚'], fiyat: 40 }];
   const emoHas = pk => !!(E.p.full || rec()[pk.id]);
-  X.ifadeSahip = () => EMO_PACKS.filter(emoHas).map(pk => ({ ad: pk.ad, e: pk.e }));   // "Koleksiyonum" sekmesi için
-  X.emos = base => EMO_PACKS.reduce((l, pk) => (emoHas(pk) ? l.concat(pk.e) : l), base.slice());
-  X.raf = () => '<div class="fld"><span>' + tx('İfadeler') + '</span><div class="shop">' + EMO_PACKS.map(pk => '<div class="it"><i class="ekemo" aria-hidden="true">' + pk.e.slice(0, 3).join('') + '</i><div class="tx"><b>' + pk.ad + '</b><small>' + pk.e.join(' ') + '</small></div>'
+  // Zarsız oyunda (GAME.noDice) zar ifadesi yerine piyon gösterilir (çekirdek 58; Bizingo önerisi).
+  const emoE = pk => (window.GAME && GAME.noDice ? pk.e.map(x => (x === '🎲' ? '♟️' : x)) : pk.e);
+  X.ifadeSahip = () => EMO_PACKS.filter(emoHas).map(pk => ({ ad: pk.ad, e: emoE(pk) }));   // "Koleksiyonum" sekmesi için
+  X.emos = base => EMO_PACKS.reduce((l, pk) => (emoHas(pk) ? l.concat(emoE(pk)) : l), base.slice());
+  X.raf = () => '<div class="fld"><span>' + tx('İfadeler') + '</span><div class="shop">' + EMO_PACKS.map(pk => '<div class="it"><i class="ekemo" aria-hidden="true">' + emoE(pk).slice(0, 3).join('') + '</i><div class="tx"><b>' + pk.ad + '</b><small>' + emoE(pk).join(' ') + '</small></div>'
     + (emoHas(pk) ? '<button class="btn sm" type="button" disabled>' + tx('Sahipsin') + '</button>' : '<button class="btn sm" data-act="ek-ifade" data-val="' + pk.id + '" type="button">' + tx('Al') + ' · <i class="inci"></i>' + E.ip(pk.fiyat) + '</button>') + '</div>').join('') + '</div></div>';
+  // Koleksiyonum > İfadeler (çekirdek 58): sahip olunan paketler; hiç yoksa boş metin (çağıran boş durum yazar).
+  X.sahipRaf = () => { const L = X.ifadeSahip(); return L.length ? '<div class="fld"><span>' + tx('İfadeler') + '</span><div class="shop">' + L.map(pk => '<div class="it"><i class="ekemo" aria-hidden="true">' + pk.e.slice(0, 3).join('') + '</i><div class="tx"><b>' + pk.ad + '</b><small>' + pk.e.join(' ') + '</small></div></div>').join('') + '</div></div>' : ''; };
   Kit.on('ek-ifade', b => { const pk = EMO_PACKS.find(x => x.id === (b.dataset.val || 'emoP')); if (pk && !emoHas(pk) && sh().pay(pk.fiyat)) { rec()[pk.id] = 1; E.save(); Kit.sfx('take'); sh().render(); sh().showShop(); } });
 
   // ---------- Zar istatistiği: oyuncu zarın adil olduğunu kendi sayılarından görür ----------

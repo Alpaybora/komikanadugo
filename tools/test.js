@@ -222,5 +222,15 @@ bak(tut === top, 'whyNot yasal hamlelerle tutarlı (' + tut + '/' + top + ')');
   bak(!/\bzar(lar|ı|a|da)?\b/i.test(oyunM), 'oyun metinlerinde "zar" sözcüğü yok');
 }
 
+// ---------- Arka zemin ve Çarşı sekmeleri (çekirdek 58, 19 Aralık 2026) ----------
+{
+  const oku = f => fs.readFileSync(path.join(kok, f), 'utf8');
+  const oyun = oku('game/game.js'), sira = oku('index.html');
+  bak(sira.indexOf('game/masa-zemin.js') > 0 && sira.indexOf('game/masa-zemin.js') < sira.indexOf('game/game.js'), 'index.html: masa-zemin.js game.js\'ten önce');
+  bak(/MasaZemin\.kur\(\{ kayit: zemRec/.test(oyun) && /r\.zem = r\.zem \|\| \{ own: \[\], on: 'acik' \}/.test(oyun), 'arka zemin bağlı; seçim r.zem kaydında');
+  bak(/\['zemin', 'Arka zemin'\]/.test(oyun) && /\['ifade', 'İfadeler'\]/.test(oyun) && /shopSerit: true/.test(oyun) && /sahipCats: SKATLAR, sahipCat: sahipKat/.test(oyun), 'Çarşı ve Koleksiyonum: Arka zemin ve İfadeler ayrı sekme, yana kayan şerit');
+  bak(fs.existsSync(path.join(kok, 'game/img/zemin')) && fs.existsSync(path.join(kok, 'game/masa-zemin.js')), 'masa-zemin modülü ve zemin görselleri kurulu');
+}
+
 console.log('Komikan kural sınaması: ' + ok + ' geçti' + (bad ? ', ' + bad + ' HATA' : ''));
 process.exit(bad ? 1 : 0);

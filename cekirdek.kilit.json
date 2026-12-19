@@ -1,14 +1,14 @@
 {
  "not": "Bu dosyayı araclar/kur.js yazar. Aşağıdaki dosyalar ortak depodan gelir (github.com/Alpaybora/alpaybora-cekirdek); oyunun içinde elle düzenlenmez.",
- "surum": "52",
+ "surum": "54",
  "dosyalar": {
   "kit/alpaybora-network.js": {
    "modul": "ag",
-   "ozet": "e24588e569952a54"
+   "ozet": "b822ae1ada60846f"
   },
   "tools/ag_yerel.py": {
    "modul": "ag",
-   "ozet": "54f1df7b6dcfeef9"
+   "ozet": "825d6b9402716cb5"
   },
   "kit/uyum.js": {
    "modul": "cekirdek",
@@ -32,11 +32,11 @@
   },
   "kit/ek.css": {
    "modul": "cekirdek",
-   "ozet": "7af2e347f542a74f"
+   "ozet": "b88ee85e379c026a"
   },
   "kit/ek.js": {
    "modul": "cekirdek",
-   "ozet": "06b8f3bdacd587f3"
+   "ozet": "9fa7aa16faf05533"
   },
   "kit/fonts.css": {
    "modul": "cekirdek",
@@ -80,7 +80,7 @@
   },
   "kit/shell.js": {
    "modul": "cekirdek",
-   "ozet": "4bfb5027a0e4faf7"
+   "ozet": "6a1c5768fa34ae00"
   },
   "kit/ui.js": {
    "modul": "cekirdek",
@@ -92,7 +92,7 @@
   },
   "kit/lang/en.js": {
    "modul": "cekirdek",
-   "ozet": "805b7f9b78f201a3"
+   "ozet": "ea1e9567df1861c4"
   },
   "kit/fonts/figtree-latin-400-normal.woff2": {
    "modul": "cekirdek",
@@ -412,5 +412,5 @@
   }
  },
  "bekleyen": {},
- "gonderim": "37204b5"
+ "gonderim": "5e9c76b"
 }

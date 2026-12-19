@@ -572,12 +572,12 @@
     if (Kit.settings.notKapali || !G || G.ders != null || (Kit.paused && Kit.paused()) || (Kit.dlg && Kit.dlg.kind)) return false;
     return !(S.myTurn && S.myTurn());   // sıra oyuncudayken çıkmaz
   }
-  function notGoster(x, ikon) {
+  function notGoster(x, ikon, tik, ms) {   // tik: dokununca çalışır (sürüm bilgisi); ms: görünme süresi
     let e = el('gbNot');
-    if (!e) { e = document.createElement('div'); e.id = 'gbNot'; e.className = 'anliknot'; e.setAttribute('role', 'status'); e.setAttribute('aria-live', 'polite'); e.addEventListener('click', () => e.classList.remove('on')); document.body.appendChild(e); }
-    e.innerHTML = '<span aria-hidden="true">' + ikon + '</span><span>' + x + '</span>';
+    if (!e) { e = document.createElement('div'); e.id = 'gbNot'; e.className = 'anliknot'; e.setAttribute('role', 'status'); e.setAttribute('aria-live', 'polite'); e.addEventListener('click', () => { e.classList.remove('on'); const f = e.__tik; e.__tik = null; if (f) f(); }); document.body.appendChild(e); }
+    e.innerHTML = '<span aria-hidden="true">' + ikon + '</span><span>' + x + '</span>'; e.__tik = tik || null;
     Kit.yuva(e);   // tahtanın dışına (ui.js)
-    e.classList.add('on'); clearTimeout(NOT.zaman); NOT.zaman = setTimeout(() => e.classList.remove('on'), 4000);
+    e.classList.add('on'); clearTimeout(NOT.zaman); NOT.zaman = setTimeout(() => { e.classList.remove('on'); e.__tik = null; }, ms || 4000);
   }
   setInterval(() => {
     const N = Kit.net;
@@ -605,6 +605,98 @@
         + (sunucu ? '<button type="button" id="pref-adgizli" data-act="tercih" data-val="adGizli" aria-pressed="' + !s.adGizli + '">' + (s.adGizli ? tx('Adım duyurularda görünmez') : tx('Adım duyurularda görünür')) + '</button>' : '') + '</div></div>';
     },
     goster: notGoster
+  };
+
+  // ---------- Sürüm bilgisi (19 Aralık 2026) ----------
+  // Kullanıcı (18 Aralık 2026): "yayındaki oyunlara yeni güncelleme geldiğinde kullanıcıya güncelleme bilgisini uygulama içinde hemen vermeliyiz.
+  // tüm yayındakiler için geçerli kuraldır." İki yüzü var; ikisi de yalnız mağaza uygulamasında çalışır (tarayıcıda sürüm bilinmez, hiçbir şey çıkmaz):
+  //   1) Yeni sürüm haberi: açılışta ve uygulamaya her dönüşte (en çok 3 saatte bir) mağazadaki sürüm sorulur.
+  //      iOS: App Store'un açık sorgusu (itunes.apple.com/lookup, paket kimliğiyle); sürüm notu ve mağaza adresi de oradan gelir.
+  //      Android ya da ek kaynak: GAMECFG.SURUM_ADRES (https; JSON: { "surum": "1.0.8", "not": { "tr": ["…"], "en": ["…"] }, "adres": "https://…" }).
+  //      Android'de bu adres girilmemişse yeni sürüm haberi çıkmaz (Play'in açık sürüm sorgusu yoktur); sürüm notu yine çalışır.
+  //   2) Sürüm notu: güncellemeden sonraki ilk açılışta GAME.surumNotu() (game.js: sürüm numarasına göre tx ile yazılmış satır listesi) gösterilir. İlk kurulumda çıkmaz.
+  //      Not uydurulmaz: o sürüm için not yazılmamışsa hiçbir şey gösterilmez (yayın denetimi notsuz güncellemeyi durdurur).
+  // Görünüm: tahtanın dışında anlık not (dokununca ayrıntı penceresi) ve "Yeni oyun" penceresinin başında bir satır. Kendiliğinden pencere açmaz, maçı
+  // durdurmaz; açılış sahnesinde ve eğitimde çıkmaz. Yeni sürüm haberi oyuncu güncelleyene kadar her açılışta bir kez yinelenir.
+  const SR = { v: '', kimlik: '', yeni: null, not: null, haber: false, sor: 0 };
+  const srAnahtar = () => Kit.cfg.id + '-surum';
+  const srOku = () => { try { const k = JSON.parse(localStorage.getItem(srAnahtar()) || 'null'); if (k && typeof k === 'object') return k; } catch (e) {} return {}; };
+  const srYaz = k => { try { localStorage.setItem(srAnahtar(), JSON.stringify(k)); } catch (e) {} };
+  const srKiyas = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0); if (d) return d < 0 ? -1 : 1; } return 0; };
+  const srPlat = () => { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() ? C.getPlatform() : 'web'; };
+  const srEk = ad => { const C = window.Capacitor; return (C && C.Plugins && C.Plugins[ad]) || null; };
+  const srSatirlar = L => (Array.isArray(L) ? L : String(L || '').split(/\n+/)).map(x => String(x).replace(/^[\s•\-–*·]+/, '').trim()).filter(Boolean).slice(0, 8).map(x => x.slice(0, 220));
+  function srNotlar(eski, yeni) {   // eski sürümden sonra, yeni sürüme kadar yazılmış notlar (yeniden eskiye)
+    const g = window.GAME && GAME.surumNotu, N = (typeof g === 'function' ? g() : g) || {};
+    return srSatirlar(Object.keys(N).filter(v => srKiyas(v, eski) > 0 && srKiyas(v, yeni) <= 0).sort((a, b) => srKiyas(b, a)).reduce((L, v) => L.concat(N[v] || []), []));
+  }
+  async function srGetir(url) {   // uygulamada yerli istek (CapacitorHttp; çekirdekle gelir, tarayıcı kısıtına takılmaz), yoksa fetch
+    const H = srEk('CapacitorHttp');
+    if (H && H.get) { const r = await H.get({ url }); if (!r || r.status !== 200) throw new Error('durum'); return typeof r.data === 'string' ? JSON.parse(r.data) : r.data; }
+    const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('durum'); return r.json();
+  }
+  async function srUzak() {
+    const adr = Kit.cfg.SURUM_ADRES, dil = String(document.documentElement.lang || 'tr').slice(0, 2);
+    if (adr && /^https:\/\//.test(adr)) {
+      const j = await srGetir(adr + (adr.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now()), n = (j && j.not) || {};
+      if (j && j.surum) return { surum: String(j.surum), not: srSatirlar(Array.isArray(n) ? n : n[dil] || n.en || n.tr || []), adres: /^https:\/\//.test(j.adres || '') ? j.adres : '' };
+    }
+    if (srPlat() === 'ios' && SR.kimlik) {
+      const b = ((navigator.language || '').split('-')[1] || '').toLowerCase(), ulke = [b, 'tr', 'us'].filter((u, i, L) => /^[a-z]{2}$/.test(u) && L.indexOf(u) === i);
+      for (const u of ulke) {
+        const j = await srGetir('https://itunes.apple.com/lookup?bundleId=' + encodeURIComponent(SR.kimlik) + '&country=' + u + '&t=' + Date.now()), s = j && j.results && j.results[0];
+        if (s && s.version) return { surum: String(s.version), not: srSatirlar(s.releaseNotes), adres: /^https:\/\//.test(s.trackViewUrl || '') ? s.trackViewUrl : s.trackId ? 'https://apps.apple.com/app/id' + s.trackId : '' };
+      }
+    }
+    return null;
+  }
+  function srSor() {
+    if (!SR.v || Date.now() - SR.sor < 3 * 3600e3) return; SR.sor = Date.now();
+    srUzak().then(u => { if (u && srKiyas(u.surum, SR.v) > 0 && !(SR.yeni && SR.yeni.surum === u.surum)) { SR.yeni = u; SR.haber = false; } })
+      .catch(() => { SR.sor = Date.now() - 3 * 3600e3 + 600e3; });   // bağlantı yoksa 10 dk sonra yeniden
+  }
+  function srAdres(u) {
+    const L = srEk('AppLauncher'), B = srEk('Browser');
+    Promise.resolve().then(() => (L && L.openUrl ? L.openUrl({ url: u }) : Promise.reject())).catch(() => (B && B.open ? B.open({ url: u }) : Promise.reject())).catch(() => { try { window.open(u, '_blank'); } catch (e) {} });
+  }
+  function srAc() {
+    const y = SR.yeni, S = Kit.shell, geri = Kit.dlg.kind === 'yeni' && S && S.showNew ? () => S.showNew() : null;
+    const liste = L => (L.length ? '<ul class="srnot">' + L.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '');
+    if (y) {
+      Kit.openDlg('<h2 id="dlgT">' + tx('Yeni sürüm hazır') + '</h2><p>' + tx('{0} {1} mağazada. Sende {2} var.', esc(GAME.name), esc(y.surum), esc(SR.v)) + '</p>' + liste(y.not || [])
+        + '<div class="foot"><button class="btn" data-act="kapat" type="button">' + tx('Sonra') + '</button><button class="btn pri" data-act="surum-git" type="button" data-focus>' + tx('Güncelle') + '</button></div>', 'surum', { back: geri });
+    } else if (SR.not) {
+      const L = srNotlar(SR.not.eski, SR.v), k = srOku(); k.gor = SR.v; srYaz(k); SR.not = null;   // bir kez görülür
+      Kit.openDlg('<h2 id="dlgT">' + tx('Yenilikler · sürüm {0}', esc(SR.v)) + '</h2>' + liste(L) + '<div class="foot"><button class="btn pri" data-act="kapat" type="button" data-focus>' + tx('Tamam') + '</button></div>', 'surum', { back: geri });
+    }
+  }
+  function srHaber() {   // uygun an: açılış sahnesi ve geçiş yok; pencere açıksa yalnız "Yeni oyun"daki satır; eğitimde çıkmaz
+    if (SR.haber || !(SR.yeni || SR.not) || el('gbSplash') || Kit.cineOn) return;
+    const S = Kit.shell;
+    if (Kit.dlg.kind) { if (Kit.dlg.kind !== 'yeni') return; if (!el('srSatir') && S && S.showNew) S.showNew(); SR.haber = true; return; }
+    if (S && S.G && S.G.ders != null) return;
+    SR.haber = true;
+    notGoster(SR.yeni ? tx('Yeni sürüm hazır: {0}. Ayrıntı için dokun.', esc(SR.yeni.surum)) : tx('{0} güncellendi. Yenilikler için dokun.', esc(GAME.name)), '⬆', srAc, 9000);
+  }
+  function srBasla(bilgi) {
+    SR.v = String((bilgi && bilgi.version) || ''); SR.kimlik = String((bilgi && bilgi.id) || ''); if (!SR.v) return;
+    const k = srOku();
+    if (!k.v) { if (E.p.games > 0) k.eski = '0'; else k.gor = SR.v; k.v = SR.v; }   // kayıt yok: oynamış oyuncu bu özellikten önceki sürümden geliyor (not görür); yeni kurulumda not çıkmaz
+    else if (srKiyas(SR.v, k.v) > 0) { k.eski = k.v; k.v = SR.v; }
+    srYaz(k);
+    if (k.gor !== SR.v && k.eski != null && srNotlar(k.eski, SR.v).length) SR.not = { eski: k.eski };
+    srSor();
+  }
+  Kit.on('surum-ac', srAc);
+  Kit.on('surum-git', () => { const y = SR.yeni; if (!y) return; const u = y.adres || (srPlat() === 'android' && SR.kimlik ? 'https://play.google.com/store/apps/details?id=' + encodeURIComponent(SR.kimlik) : ''); if (!u) return; if (Kit.olc) Kit.olc('surum_git', { v: y.surum }); srAdres(u); });
+  setInterval(srHaber, 1500); setInterval(srSor, 600e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) srSor(); });
+  X.surum = {
+    html() {   // "Yeni oyun" penceresinin başındaki satır (shell.js)
+      const satir = (ikon, yazi, dugme) => '<button type="button" class="srsatir" id="srSatir" data-act="surum-ac"><span aria-hidden="true">' + ikon + '</span><span>' + yazi + '</span><b>' + dugme + '</b></button>';
+      return SR.yeni ? satir('⬆', tx('Yeni sürüm hazır: {0}', esc(SR.yeni.surum)), tx('Ayrıntı')) : SR.not ? satir('✦', tx('Bu sürümde yeni'), tx('Gör')) : '';
+    },
+    basla: srBasla, ac: srAc, durum: SR
   };
 
   // ---------- Arkadaşını maça davet et (15 Aralık 2026; kullanıcı: "yabancıyla oynama random olmalı. ancak arkadaş listesinde olanları seçebilmeli") ----------
@@ -764,6 +856,7 @@
     + '<button class="btn" data-act="ek-sezon" type="button">' + tx('Sezon yolu · {0} puan', sez().sp) + '</button><button class="btn" data-act="ek-zar" type="button">' + tx('Zar istatistiği') + '</button></div></div>'
     + (X.yasalBag() ? '<p class="note yasal">' + X.yasalBag() + '</p>' : '');   // Gizlilik politikası ve Kullanım koşulları her zaman Profil'den açılır (App Store 5.1.1(i))
   X.baglan = function () {
+    { const A = srEk('App'); if (A && A.getInfo && srPlat() !== 'web') A.getInfo().then(srBasla).catch(() => {}); }   // sürüm bilgisi (yalnız mağaza uygulamasında)
     if (!Kit.net) return;
     Kit.net.on('chat', onChat); Kit.net.on('rtc', onRtc); Kit.net.on('gift', onGift);
     Kit.net.on('kod', () => { rec().fcode = ''; myCode(); online(); });   // arkadaş kodu başka oyuncuda çıktı (çok seyrek): yeni kod

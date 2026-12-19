@@ -262,7 +262,7 @@
     const cdKapali = !o.train && !Kit.online() && !cdSeviye(sel);
     if (!Kit.online()) body = '<p class="' + (cdKapali ? 'warn' : 'note') + '">' + tx('İnternet bağlantısı yok.') + ' ' + cdNot() + (cdKapali && sel && ai && GAME.cevrimdisi ? ' ' + tx('Bu seviye çevrimdışı açılmaz.') : '') + (!o.train && !cdKapali ? ' ' + CDKAL() + ' ' + tx('Seviyeli maçın giriş ücreti hesabından alınır.') : '') + '</p>' + body;
     const blocked = !o.train && (!sel || short > 0 || cdKapali), s = Kit.settings;
-    Kit.openDlg('<h2 id="dlgT">' + tx('Yeni oyun') + '</h2>' + balance() + (E.dailyDue() ? dailyBanner() : '') + (GAME.newTop ? GAME.newTop() : '') + (E.p.games > 0 ? rankLine() : '')
+    Kit.openDlg('<h2 id="dlgT">' + tx('Yeni oyun') + '</h2>' + balance() + (Kit.ek && Kit.ek.surum ? Kit.ek.surum.html() : '') + (E.dailyDue() ? dailyBanner() : '') + (GAME.newTop ? GAME.newTop() : '') + (E.p.games > 0 ? rankLine() : '')
       + Kit.seg('mod', tx('Oyun'), [['1', tx('Alıştırma')], ['0', tx('Seviyeli oyun')]], o.train ? '1' : '0') + adAlani(o) + body
       + '<details class="more" id="dMore"' + (S.more || o.mode !== 'ai' ? ' open' : '') + '><summary>' + tx('Diğer ayarlar') + '</summary>' + Kit.seg('rakip', tx('Kime karşı'), [['ai', tx('Yapay zeka')], ['local', tx('Aynı telefonda 2 kişi')]], o.mode)
       + '<div class="fld"><span id="prefL">' + tx('Ses ve titreşim') + '</span><div class="seg" role="group" aria-labelledby="prefL"><button type="button" id="pref-sound" data-act="tercih" data-val="sound" aria-pressed="' + !!s.sound + '">' + (s.sound ? tx('Ses açık') : tx('Ses kapalı'))

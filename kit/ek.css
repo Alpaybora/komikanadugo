@@ -76,3 +76,7 @@ button.vipban:active{transform:translateY(1px)}
 .anliknot.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .anliknot.yuvada{opacity:0;transform:translateY(-6px)!important}.anliknot.yuvada.on{opacity:1;transform:none!important}   /* oyun sırasında tahtanın dışında (ui.js Kit.yuva) */
 @media (prefers-reduced-motion:reduce){.anliknot{transition:none}}
+/* Sürüm bilgisi (19 Aralık 2026): "Yeni oyun" penceresindeki satır ve ayrıntı penceresindeki not listesi */
+.srsatir{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:inherit;text-align:start;cursor:pointer}
+.srsatir>span:nth-child(2){flex:1;min-width:0}.srsatir b{white-space:nowrap;text-decoration:underline}
+.srnot{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;text-align:start}

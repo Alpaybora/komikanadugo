@@ -5,7 +5,8 @@
   "backgroundColor": "#14182b",
   "android": {
     "backgroundColor": "#14182b",
-    "minWebViewVersion": 105
+    "minWebViewVersion": 105,
+    "webContentsDebuggingEnabled": false
   },
   "ios": {
     "backgroundColor": "#14182b",

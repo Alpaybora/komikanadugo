@@ -8,6 +8,7 @@
   const rec = () => (E.p.rec = E.p.rec || {});
   const olc = (ad, d) => { if (Kit.olc) try { Kit.olc(ad, d || {}); } catch (e) {} };
   const X = c => 60 + c * 90, Y = r => 60 + (r + 2) * 90;   // tahta: viewBox 0 0 480 660
+  const KUTU = [8, 8, 464, 644];   // 3B tahta resminin SVG'deki kutusu (x, y, en, boy): alan ve inin dış çizgisi (tools/tahta3b.js denetler)
   const pk = i => P[i].c + ',' + P[i].r;
   // Görsel yolu: tek dosya sürümünde (tools/tek-dosya.py) görseller window.KMK_IMG içinde gömülü gelir.
   const img = p => (window.KMK_IMG && window.KMK_IMG[p]) || p;
@@ -17,17 +18,22 @@
   const TK = window.MasaTakim ? MasaTakim.TAKIMLAR : [];
   const TKL = { cloisonne: '#f6e7b0', iznik: '#23408e', kintsugi: '#d9b24a', mughal: '#f1dfb0', nordik: '#f2e6cf', akan: '#f0c27a' };
   const dil = () => (I18N.lang === 'tr' ? 0 : 1);
-  const SETS = {
+  // 3B tahtalar (çekirdek masa3b, 19 Aralık 2026): önce imza stili "And taşı" (bedava, yeni oyuncunun varsayılanı), sonra öteki dört stil inciyle.
+  // 3B tahta alanı ve pumanın inini saran biçimli tahtadır. WebGL yoksa ya da "hareketi azalt" açıksa SVG tahtası stilin renkleriyle çizilir.
+  const M3 = window.Masa3B, T3 = M3 ? M3.setler('komikan', { imza: 'b', ad: ['And taşı', 'Andean stone'], aciklama: ['Andezit yüz, kumtaşı çerçeve', 'Andesite face, sandstone frame'],
+    renk: { cerceve: '#b08a5e', yuz: '#5c5a57', cizgi: '#e8dfcc' }, fiyat: 30, vars: r => ({ '--kb': r.yuz, '--kd': M3.karis(r.yuz, '#000000', 0.2), '--kl': r.cizgi }) }) : {};
+  for (const id in T3) T3[id].seri = 't3b';
+  const SETS = Object.assign({}, T3, {
     toprak: { name: tx('Toprak'), desc: tx('Toprağa çizilmiş tahta, aşı boyası.'), price: 0, vars: { '--kb': '#d7a85f', '--kd': '#b7864a', '--kl': '#4a2c14' } },
     gece: { name: tx('And gecesi'), desc: tx('Lacivert gece, ay ışığı çizgiler.'), price: 40, vars: { '--kb': '#2b3150', '--kd': '#1d2240', '--kl': '#d9c99f' } },
     dokuma: { name: tx('Mapuche dokuması'), desc: tx('Kırmızı yün, beyaz desen.'), price: 60, vars: { '--kb': '#9e2a22', '--kd': '#7a1f1a', '--kl': '#f4ecdc' } },
     tuz: { name: tx('Tuz gölü'), desc: tx('Atacama tuz düzlüğü.'), price: 60, vars: { '--kb': '#ece7dc', '--kd': '#d3cab8', '--kl': '#6d6253' } },
     yosun: { name: tx('Araukarya'), desc: tx('Orman yeşili, reçine çizgiler.'), price: 80, vars: { '--kb': '#3f5a3a', '--kd': '#2e4529', '--kl': '#e6d7a8' } }
-  };
+  });
   TK.forEach(x => { SETS['tk_' + x.id] = { name: x.ad[dil()].replace(/ takımı| set/, '') + ' · ' + tx('tahta'), desc: x.not[dil()], price: 90, doku: img(MasaTakim.yol(x).doku), vars: { '--kb': '#555', '--kd': '#444', '--kl': TKL[x.id] || '#f2e6cf' } }; });
   // Tam görselli tahtalar (ChatGPT üretimi, oyunlar/komikan-3b-tahta-istemleri.md): görsel tahtanın kendisidir, çerçevesiyle birlikte. Çizgiler oyunda üstüne çizilir.
   // Seriler mağazada kendi raflarında satılır (pk: genel listede yalnız alınınca görünür). Mevsimlik tahtalar yalnız 15 Kasım – 15 Ocak arası satışta.
-  const SERI = [['sehir', tx('Şehir gecesi'), 90], ['guncel', tx('Güncel'), 90], ['tarihi', tx('Tarihî'), 120], ['mevsim', tx('Yılbaşı'), 90]];
+  const SERI = [['t3b', tx('3B tahtalar'), 30], ['sehir', tx('Şehir gecesi'), 90], ['guncel', tx('Güncel'), 90], ['tarihi', tx('Tarihî'), 120], ['mevsim', tx('Yılbaşı'), 90]];
   const KB = [['bulvar', 'Gün batımı bulvarı', 'sehir', '#fff1d6'], ['lowrider', 'Lowrider', 'sehir', '#f6e7b0'], ['neon', 'Neon gece', 'sehir', '#7df9ff'], ['grafiti', 'Sokak sanatı', 'sehir', '#ffffff'],
     ['iskele', 'Sahil iskelesi', 'sehir', '#3a2416'], ['krom', 'Y2K krom', 'guncel', '#2a2f3a'], ['siber', 'Siberpunk', 'guncel', '#ff4fd8'],
     ['zen', 'Japon bahçesi', 'guncel', '#4a3a2a'], ['kapadokya', 'Kapadokya balonları', 'guncel', '#5a2e14'], ['inka', 'İnka altını', 'tarihi', '#3a2408'], ['mapuche', 'Mapuche gümüşü', 'tarihi', '#f2efe8'],
@@ -71,23 +77,30 @@
     else { el('circle', { cx: x, cy: y + 5, r: 31, class: 'pside' }, q); el('circle', { cx: x, cy: y, r: 31, class: 'ptop' }, q); }
     [[-11, -10], [10, -12], [-14, 7], [13, 8], [0, 15], [1, -1]].forEach(([dx, dy]) => el('circle', { cx: x + dx, cy: y + dy, r: 4.6, class: 'spot' }, q));
   }
+  // 3B tahta resminin piksel eni: tahtanın ekrandaki eni × piksel yoğunluğu (768–2048).
+  const cozunurluk = () => Math.round(Math.min(2048, Math.max(768, ((svg && svg.clientWidth) || 600) * (window.devicePixelRatio || 1) * 1.25)));
   function render(G) {
     if (!svg) return;
     if (window.MasaDuzen) MasaDuzen.seviye(G);
     const s = G.st, st = setOf(), t = tasOn(), mine = S.myTurn() && !ui.busy && !G.dersOk && !(G.puz && G.done);
     svg.textContent = '';
-    if (st.doku && !st.tam) { const d = el('defs', {}, svg), p = el('pattern', { id: 'kdoku', patternUnits: 'userSpaceOnUse', width: 480, height: 660 }, d); el('image', { href: st.doku, x: 0, y: 0, width: 480, height: 660, preserveAspectRatio: 'xMidYMid slice' }, p); }
-    const fill = st.doku && !st.tam ? 'url(#kdoku)' : 'var(--kb)';
-    el('rect', { x: 10, y: 10, width: 460, height: 640, rx: 30, class: 'kplate-sh' }, svg);
-    if (st.tam) {   // tam görsel: çerçevesiyle tahtanın kendisi; levhaya gerilir, köşeleri yuvarlanır
-      const d = el('defs', {}, svg), c = el('clipPath', { id: 'kclip' }, d); el('rect', { x: 8, y: 6, width: 464, height: 640, rx: 30 }, c);
-      el('image', { href: st.doku, x: 8, y: 6, width: 464, height: 640, preserveAspectRatio: 'none', 'clip-path': 'url(#kclip)' }, svg);
-    } else el('rect', { x: 8, y: 6, width: 464, height: 640, rx: 30, fill, class: 'kplate' }, svg);
-    el('path', { d: 'M' + X(2) + ' ' + Y(0) + 'L' + X(0) + ' ' + Y(-2) + 'H' + X(4) + 'Z', class: 'kden', fill: st.doku ? 'rgba(0,0,0,.18)' : 'var(--kd)' }, svg);
-    const lines = cls => { el('path', { d: 'M' + X(0) + ' ' + Y(0) + 'H' + X(4) + 'V' + Y(4) + 'H' + X(0) + 'Z', class: cls + ' kframe' }, svg); R.EDGES.forEach(([a, b]) => el('line', { x1: X(P[a].c), y1: Y(P[a].r), x2: X(P[b].c), y2: Y(P[b].r), class: cls }, svg)); };
-    if (st.doku) lines('khalo');   // görselli tahtada çizgi, desenin üstünde okunsun diye ince bir gölge üstüne çizilir
-    lines('kline');
-    P.forEach(p => el('circle', { cx: X(p.c), cy: Y(p.r), r: 6, class: 'kdot' }, svg));
+    // 3B tahta (seçili set t3b taşıyorsa ve resim hazırsa): levha, in, çizgiler ve noktalar üstten çizilmiş resimdir (KUTU); hazır olunca yeniden çizilir.
+    const url = st.t3b && M3 ? M3.resim(st.t3b, () => { if (S && S.G) S.render(); }, cozunurluk()) : null;
+    if (url) el('image', { href: url, x: KUTU[0], y: KUTU[1], width: KUTU[2], height: KUTU[3], preserveAspectRatio: 'none', class: 't3b', 'pointer-events': 'none' }, svg);
+    else {
+      if (st.doku && !st.tam) { const d = el('defs', {}, svg), p = el('pattern', { id: 'kdoku', patternUnits: 'userSpaceOnUse', width: 480, height: 660 }, d); el('image', { href: st.doku, x: 0, y: 0, width: 480, height: 660, preserveAspectRatio: 'xMidYMid slice' }, p); }
+      const fill = st.doku && !st.tam ? 'url(#kdoku)' : 'var(--kb)';
+      el('rect', { x: 10, y: 10, width: 460, height: 640, rx: 30, class: 'kplate-sh' }, svg);
+      if (st.tam) {   // tam görsel: çerçevesiyle tahtanın kendisi; levhaya gerilir, köşeleri yuvarlanır
+        const d = el('defs', {}, svg), c = el('clipPath', { id: 'kclip' }, d); el('rect', { x: 8, y: 6, width: 464, height: 640, rx: 30 }, c);
+        el('image', { href: st.doku, x: 8, y: 6, width: 464, height: 640, preserveAspectRatio: 'none', 'clip-path': 'url(#kclip)' }, svg);
+      } else el('rect', { x: 8, y: 6, width: 464, height: 640, rx: 30, fill, class: 'kplate' }, svg);
+      el('path', { d: 'M' + X(2) + ' ' + Y(0) + 'L' + X(0) + ' ' + Y(-2) + 'H' + X(4) + 'Z', class: 'kden', fill: st.doku ? 'rgba(0,0,0,.18)' : 'var(--kd)' }, svg);
+      const lines = cls => { el('path', { d: 'M' + X(0) + ' ' + Y(0) + 'H' + X(4) + 'V' + Y(4) + 'H' + X(0) + 'Z', class: cls + ' kframe' }, svg); R.EDGES.forEach(([a, b]) => el('line', { x1: X(P[a].c), y1: Y(P[a].r), x2: X(P[b].c), y2: Y(P[b].r), class: cls }, svg)); };
+      if (st.doku) lines('khalo');   // görselli tahtada çizgi, desenin üstünde okunsun diye ince bir gölge üstüne çizilir
+      lines('kline');
+      P.forEach(p => el('circle', { cx: X(p.c), cy: Y(p.r), r: 6, class: 'kdot' }, svg));
+    }
     if (G.last && G.last.f != null) { const a = P[G.last.f], b = P[G.last.t]; el('line', { x1: X(a.c), y1: Y(a.r), x2: X(b.c), y2: Y(b.r), class: 'ktrail' }, svg); }
     // ders ipuçları
     const D = G.ders != null ? R.LESSONS[G.ders] : null;

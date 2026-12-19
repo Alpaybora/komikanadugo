@@ -10,5 +10,35 @@
     "tr": "And Dokuması · A",
     "en": "Andean Weave · A",
     "url": "esya/glb.pul.and.a.glb"
+  },
+  {
+    "id": "glb.tahta.komikan.a",
+    "tr": "Kakma ahşap",
+    "en": "Inlaid wood",
+    "url": "esya/glb.tahta.komikan.a.glb"
+  },
+  {
+    "id": "glb.tahta.komikan.b",
+    "tr": "And taşı",
+    "en": "Andean stone",
+    "url": "esya/glb.tahta.komikan.b.glb"
+  },
+  {
+    "id": "glb.tahta.komikan.c",
+    "tr": "Mine ve metal",
+    "en": "Enamel and metal",
+    "url": "esya/glb.tahta.komikan.c.glb"
+  },
+  {
+    "id": "glb.tahta.komikan.d",
+    "tr": "Sırlı çini",
+    "en": "Glazed tile",
+    "url": "esya/glb.tahta.komikan.d.glb"
+  },
+  {
+    "id": "glb.tahta.komikan.e",
+    "tr": "Cam ve ışık",
+    "en": "Glass and light",
+    "url": "esya/glb.tahta.komikan.e.glb"
   }
 ]

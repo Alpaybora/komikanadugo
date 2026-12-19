@@ -11,10 +11,12 @@
   "duzen": true,
   "seramik": true,
   "takim": true,
-  "glb3d": true
+  "glb3d": true,
+  "masa3b": true
  },
  "esyalar": [
   "glb.pul.and.b",
-  "glb.pul.and.a"
+  "glb.pul.and.a",
+  "glb.tahta.komikan"
  ]
 }

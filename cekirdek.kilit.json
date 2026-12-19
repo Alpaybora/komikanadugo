@@ -1,6 +1,6 @@
 {
  "not": "Bu dosyayı araclar/kur.js yazar. Aşağıdaki dosyalar ortak depodan gelir (github.com/Alpaybora/alpaybora-cekirdek); oyunun içinde elle düzenlenmez.",
- "surum": "54",
+ "surum": "56",
  "dosyalar": {
   "kit/alpaybora-network.js": {
    "modul": "ag",
@@ -394,6 +394,14 @@
    "modul": "glb3d",
    "ozet": "26e993ea01edf588"
   },
+  "kit/masa3b.js": {
+   "modul": "masa3b",
+   "ozet": "02cb6492df05a580"
+  },
+  "kit/masa3b-set.js": {
+   "modul": "masa3b",
+   "ozet": "e8679785fe7981b5"
+  },
   "tools/ios-sdk.py": {
    "modul": "ios-sdk",
    "ozet": "5b293938b9f036f4"
@@ -406,11 +414,31 @@
    "modul": "esya",
    "ozet": "b4f2e0adc7e0b4b3"
   },
+  "game/esya/glb.tahta.komikan.a.glb": {
+   "modul": "esya",
+   "ozet": "8544b7dd9c8704b2"
+  },
+  "game/esya/glb.tahta.komikan.b.glb": {
+   "modul": "esya",
+   "ozet": "93b71b1ed0e91217"
+  },
+  "game/esya/glb.tahta.komikan.c.glb": {
+   "modul": "esya",
+   "ozet": "829cd357c2186c7e"
+  },
+  "game/esya/glb.tahta.komikan.d.glb": {
+   "modul": "esya",
+   "ozet": "9f4caa935c4388c8"
+  },
+  "game/esya/glb.tahta.komikan.e.glb": {
+   "modul": "esya",
+   "ozet": "4f1ccdd74f4f89b5"
+  },
   "game/esya/katalog.json": {
    "modul": "esya",
-   "ozet": "4ac50702ca9c489b"
+   "ozet": "038edc4722720adb"
   }
  },
  "bekleyen": {},
- "gonderim": "5e9c76b"
+ "gonderim": "ee74ba6"
 }

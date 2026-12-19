@@ -178,6 +178,7 @@ addLang('en', {
   "İki raunt, taraflar değişir: bir kez köpekler, bir kez puma sensin. Hamle süresi başlar.": "Rounds with switching sides: once you are the dogs, once the puma. Move timer begins.",
   "Zor": "Hard",
   "Usta": "Master",
+  "3B tahtalar": "3D boards",
   "Şehir gecesi": "City nights",
   "Güncel": "Trending",
   "Tarihî": "Historic",

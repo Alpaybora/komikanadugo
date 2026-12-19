@@ -10,7 +10,8 @@
     "i18n": "node tools/i18n.js",
     "yayin": "python3 tools/www.py --yayin && cap sync",
     "ortak": "node ../alpaybora-cekirdek/araclar/kur.js .",
-    "ortak:denetle": "node ../alpaybora-cekirdek/araclar/kur.js . --denetle"
+    "ortak:denetle": "node ../alpaybora-cekirdek/araclar/kur.js . --denetle",
+    "yayin:denetle": "node tools/yayin-sina.js"
   },
   "dependencies": {
     "@capacitor-community/admob": "8.4.2",

@@ -1,6 +1,6 @@
 {
  "not": "Bu dosyayı araclar/kur.js yazar. Aşağıdaki dosyalar ortak depodan gelir (github.com/Alpaybora/alpaybora-cekirdek); oyunun içinde elle düzenlenmez.",
- "surum": "58",
+ "surum": "61",
  "dosyalar": {
   "kit/alpaybora-network.js": {
    "modul": "ag",
@@ -442,6 +442,22 @@
    "modul": "masa-zemin",
    "ozet": "b2dab289e2b53a8f"
   },
+  "tools/yayin-denetle.js": {
+   "modul": "yayin",
+   "ozet": "7009159576317f58"
+  },
+  "tools/reklam-kur.js": {
+   "modul": "yayin",
+   "ozet": "f816d300e636e344"
+  },
+  "tools/native_ayar.py": {
+   "modul": "yayin",
+   "ozet": "c366e3ae515fbbac"
+  },
+  "tools/yayin-sina.js": {
+   "modul": "yayin",
+   "ozet": "f25294cf416f19dd"
+  },
   "tools/ios-sdk.py": {
    "modul": "ios-sdk",
    "ozet": "5b293938b9f036f4"
@@ -480,5 +496,5 @@
   }
  },
  "bekleyen": {},
- "gonderim": "083a0ef"
+ "gonderim": "337b8b6"
 }

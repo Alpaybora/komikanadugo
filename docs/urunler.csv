@@ -1,0 +1,12 @@
+Ürün kimliği (mağaza),Oyun içi kimlik,Tür,Türkçe ad,İngilizce ad,Örnek fiyat (TRY),Not
+com.alpaybora.komikan.tam,tam,Tek seferlik (tüketilmeyen),Tam sürüm,Full version,199.99,
+com.alpaybora.komikan.reklamsiz,reklamsiz,Tek seferlik (tüketilmeyen),Reklamsız oyun,Ad-free game,49.99,Reklam kimliği girilene kadar oyunda görünmez; reklam çalışmadan konsolda incelemeye gönderilmez
+com.alpaybora.komikan.baslangic,baslangic,Tek seferlik (tüketilmeyen),Başlangıç paketi,Starter pack,14.99,
+com.alpaybora.komikan.kulup,kulup,Otomatik yenilenen abonelik,Kulüp üyeliği · 1 ay,Club membership · 1 month,49.99,"Üçü aynı abonelik grubunda: 1 ay, 6 ay, 12 ay"
+com.alpaybora.komikan.kulup6,kulup6,Otomatik yenilenen abonelik,Kulüp üyeliği · 6 ay,Club membership · 6 months,249.99,"Üçü aynı abonelik grubunda: 1 ay, 6 ay, 12 ay"
+com.alpaybora.komikan.kulup12,kulup12,Otomatik yenilenen abonelik,Kulüp üyeliği · 12 ay,Club membership · 12 months,449.99,"Üçü aynı abonelik grubunda: 1 ay, 6 ay, 12 ay"
+com.alpaybora.komikan.sezon,sezon,Tüketilen,Sezon bileti,Season ticket,39.99,
+com.alpaybora.komikan.kumbara,kumbara,Tüketilen,Kumbara,Piggy bank,24.99,
+com.alpaybora.komikan.tas_seramik,tas_seramik,Tek seferlik (tüketilmeyen),Seramik taşlar,Ceramic pieces,49.99,
+com.alpaybora.komikan.inci60,inci60,Tüketilen,İnci kesesi (60),Pearl pouch (60),29.99,
+com.alpaybora.komikan.inci250,inci250,Tüketilen,İnci sandığı (250),Pearl chest (250),79.99,

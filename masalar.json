@@ -13,11 +13,17 @@
   "takim": true,
   "glb3d": true,
   "masa3b": true,
-  "masa-zemin": true
+  "masa-zemin": true,
+  "yayin": true
  },
  "esyalar": [
   "glb.pul.and.b",
   "glb.pul.and.a",
   "glb.tahta.komikan"
- ]
+ ],
+ "yayin": {
+  "derleme": "www",
+  "derlemeKomutu": "python3 tools/www.py --yayin",
+  "imza": "KMK"
+ }
 }

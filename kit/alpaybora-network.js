@@ -56,6 +56,24 @@
     { id: 'yote', ad: 'Yoté', paket: 'com.alpaybora.yote', ikon: '●', renk: '#8a5a2a', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 15 Aralık 2026: prototip çekirdeğe taşındı; yayına yaklaşınca gizli kalkar
     { id: 'surakarta', ad: 'Surakarta', paket: 'com.alpaybora.surakarta', ikon: '∞', renk: '#24406a', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 15 Aralık 2026: prototip çekirdeğe taşındı; yayına yaklaşınca gizli kalkar
     { id: 'adugo', ad: 'Adugo', paket: 'com.alpaybora.adugo', ikon: '✶', renk: '#0f5a52', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 16 Aralık 2026: Komikan'dan ayrı uygulama (Alpaybora/adugo); yayına yaklaşınca gizli kalkar
+    { id: 'hex', ad: 'Hex', paket: 'com.alpaybora.hex', ikon: '⬢', renk: '#121a2a', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: masa yapısına taşındı; yayına yaklaşınca gizli kalkar
+    { id: 'alquerque', ad: 'Alquerque', paket: 'com.alpaybora.alquerque', ikon: '✳', renk: '#5a2a14', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: masa yapısına taşındı; yayına yaklaşınca gizli kalkar
+    { id: 'fanorona', ad: 'Fanorona', paket: 'com.alpaybora.fanorona', ikon: '✶', renk: '#4b2414', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: masa yapısına taşındı; yayına yaklaşınca gizli kalkar
+    { id: 'ayhalkasi', ad: 'Ay Halkası', paket: 'com.alpaybora.ayhalkasi', ikon: '☾', renk: '#0d182e', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: prototip çekirdeğe taşındı
+    { id: 'buzizi', ad: 'Buz İzi', paket: 'com.alpaybora.buzizi', ikon: '❄', renk: '#122746', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: prototip çekirdeğe taşındı
+    { id: 'feneragi', ad: 'Fener Ağı', paket: 'com.alpaybora.feneragi', ikon: '⚓', renk: '#0e3a3c', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: prototip çekirdeğe taşındı
+    { id: 'ikiziz', ad: 'İkiz İz', paket: 'com.alpaybora.ikiziz', ikon: '◇', renk: '#0b2a2e', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: prototip çekirdeğe taşındı
+    { id: 'gelgit', ad: 'Gelgit', paket: 'com.alpaybora.gelgit', ikon: '≋', renk: '#06263a', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: prototip çekirdeğe taşındı
+    { id: 'yildizdokusu', ad: 'Yıldız Dokusu', paket: 'com.alpaybora.yildizdokusu', ikon: '✶', renk: '#14112b', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: prototip çekirdeğe taşındı
+    { id: 'bizanssatranci', ad: 'Bizans Satrancı', paket: 'com.alpaybora.bizanssatranci', ikon: '♛', renk: '#4a1f5c', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: masa yapısına taşındı; yayına yaklaşınca gizli kalkar
+    { id: 'toguzkorgool', ad: 'Toguz Korgool', paket: 'com.alpaybora.toguzkorgool', ikon: '⁘', renk: '#1d4c58', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: masa yapısına taşındı; yayına yaklaşınca gizli kalkar
+    { id: 'tilkikaz', ad: 'Tilki ve Kazlar', paket: 'com.alpaybora.tilkikaz', ikon: '🦊', renk: '#14182b', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: masa yapısına taşındı; yayına yaklaşınca gizli kalkar
+    { id: 'hasamishogi', ad: 'Hasami Shogi', paket: 'com.alpaybora.hasamishogi', ikon: '歩', renk: '#6b1d22', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: masa yapısına taşındı; yayına yaklaşınca gizli kalkar
+    { id: 'dortmuhur', ad: 'Dört Mühür', paket: 'com.alpaybora.dortmuhur', ikon: '✦', renk: '#22304f', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: masa yapısına taşındı; yayına yaklaşınca gizli kalkar
+    { id: 'konane', ad: 'Kōnane', paket: 'com.alpaybora.konane', ikon: '◐', renk: '#5a2a1c', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: masa yapısına taşındı; yayına yaklaşınca gizli kalkar
+    { id: 'senet', ad: 'Senet', paket: 'com.alpaybora.senet', ikon: '☥', renk: '#1b2f6b', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: masa yapısına taşındı; yayına yaklaşınca gizli kalkar
+    { id: 'mutorere', ad: 'Mū Tōrere', paket: 'com.alpaybora.mutorere', ikon: '✳', renk: '#10222a', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: yeni oyun; yayına yaklaşınca gizli kalkar
+    { id: 'ur', ad: 'Ur', paket: 'com.alpaybora.ur', ikon: '✿', renk: '#1b2a52', yayin: { android: false, ios: false }, ios: null, gizli: true },   // 18 Aralık 2026: yeni oyun; yayına yaklaşınca gizli kalkar
   ];
   const sema = id => 'alpaybora-' + id;
 
@@ -116,7 +134,8 @@
   T['sr-ME'] = T.cnr;
   const ANAHTAR = ['baslik', 'alt', 'indir', 'ac', 'yakinda', 'ilk', 'alindi', 'gorev', 'tamam', 'hatir', 'kesfet', 'kazanc', 'kapat', 'd_tintema', 'd_izkapan', 'd_gulbaha', 'd_terstavla', 'd_hapis', 'buyuk', 'buyukTamam', 'don', 'geri', 'd_bizingo',
     'bilgi', 'oku', 'okuOdul', 'bilgiNot', 'okundu', 'b_tintema', 'b_izkapan', 'b_gulbaha', 'b_terstavla', 'b_hapis', 'b_bizingo', 'd_komikan', 'b_komikan',
-    'altSade', 'hatirSade', 'd_limuzin', 'b_limuzin', 'd_brade', 'b_brade', 'd_trictrac', 'b_trictrac', 'd_jacquet', 'b_jacquet', 'd_tabula', 'b_tabula', 'd_hypergammon', 'b_hypergammon', 'd_nackgammon', 'b_nackgammon', 'd_uzunnardi', 'b_uzunnardi', 'd_ikibir', 'b_ikibir', 'd_hollanda', 'b_hollanda', 'd_rustavlasi', 'b_rustavlasi', 'd_kovalama', 'b_kovalama', 'd_mingmang', 'b_mingmang', 'd_pretwa', 'b_pretwa', 'd_yote', 'b_yote', 'd_surakarta', 'b_surakarta', 'd_adugo', 'b_adugo'];
+    'altSade', 'hatirSade', 'd_limuzin', 'b_limuzin', 'd_brade', 'b_brade', 'd_trictrac', 'b_trictrac', 'd_jacquet', 'b_jacquet', 'd_tabula', 'b_tabula', 'd_hypergammon', 'b_hypergammon', 'd_nackgammon', 'b_nackgammon', 'd_uzunnardi', 'b_uzunnardi', 'd_ikibir', 'b_ikibir', 'd_hollanda', 'b_hollanda', 'd_rustavlasi', 'b_rustavlasi', 'd_kovalama', 'b_kovalama', 'd_mingmang', 'b_mingmang', 'd_pretwa', 'b_pretwa', 'd_yote', 'b_yote', 'd_surakarta', 'b_surakarta', 'd_adugo', 'b_adugo',
+    'd_hex', 'b_hex', 'd_alquerque', 'b_alquerque', 'd_fanorona', 'b_fanorona', 'd_ayhalkasi', 'b_ayhalkasi', 'd_buzizi', 'b_buzizi', 'd_feneragi', 'b_feneragi', 'd_ikiziz', 'b_ikiziz', 'd_gelgit', 'b_gelgit', 'd_yildizdokusu', 'b_yildizdokusu', 'd_bizanssatranci', 'b_bizanssatranci', 'd_toguzkorgool', 'b_toguzkorgool', 'd_tilkikaz', 'b_tilkikaz', 'd_hasamishogi', 'b_hasamishogi', 'd_dortmuhur', 'b_dortmuhur', 'd_konane', 'b_konane', 'd_senet', 'b_senet', 'd_mutorere', 'b_mutorere', 'd_ur', 'b_ur'];
   // Son 10 anahtar şimdilik yalnız tr ve en'dedir; öteki diller İngilizceye düşer (dil kuralı: tam çeviri en sona).
   T.tr.push('Büyük görev: ağdan gittiğin oyunda bir maç bitir (+{0})', 'Büyük görev tamamlandı', '{0} görevi tamam! Dön ve +{1} inci ödülünü al.', 'Ödülü al');
   T.en.push('Big task: finish a match in the game you visited (+{0})', 'Big task complete', '{0} task done! Go back and claim your +{1} pearls.', 'Claim reward');
@@ -172,6 +191,43 @@
   T.tr.push('Surakarta · halkalar boyunca alma oyunu', "Taşlar bir adım yürür; almak için halkalardan dolaşan uzun bir yol çizersin. Bütün taşlarını alan kazanır."); T.en.push("Surakarta · capture along the loops", "Stones step one square; to capture, you travel a long path around the loops. Take every enemy stone to win.");
   // d_adugo, b_adugo (16 Aralık 2026): yalnız tr ve en; öteki diller İngilizceye düşer.
   T.tr.push('Adugo · jaguar köpekleri avlar', "Pantanal'da Bororo halkının av oyunu. Bir yanda tek jaguar, öbür yanda on dört köpek: jaguar atlayarak köpek yakalar, köpekler onu kıstırmaya çalışır."); T.en.push("Adugo · the jaguar hunts the dogs", "The Bororo people's hunt game from the Pantanal. One jaguar against fourteen dogs: the jaguar captures by jumping, the dogs try to trap it.");
+  // 18 Aralık 2026: masa oyunları (d_/b_, sırayla hex, alquerque, fanorona, ayhalkasi, buzizi, feneragi, ikiziz, gelgit, yildizdokusu, bizanssatranci, toguzkorgool, tilkikaz, hasamishogi, dortmuhur, konane, senet, mutorere, ur); yalnız tr ve en, öteki diller İngilizceye düşer.
+  T.tr.push('Hex · iki kenarı birleştir', "Altıgen tahtaya sırayla taş koy; kendi iki kenarını kesintisiz bir yolla bağlayan kazanır. Berabere biten oyun yoktur.");
+  T.en.push("Hex · connect your two sides", "Take turns placing stones on the hexagon board; the first to link their two sides with an unbroken chain wins. There are no draws.");
+  T.tr.push('Alquerque · damanın Endülüslü atası', "Çizgilerle örülü 5 × 5 tahtada rakibin üstünden atlayıp alırsın. Alma zorunludur, zincirleme sürer; tuzak kuran kazanır.");
+  T.en.push("Alquerque · the Andalusian ancestor of draughts", "Jump over enemy stones on a 5 × 5 board of lines to capture them. Capturing is compulsory and chains on; the trap-setter wins.");
+  T.tr.push("Fanorona · Madagaskar'ın savaş tahtası", "Yaklaşarak ya da geri çekilerek bütün bir diziyi alırsın; yön değiştirerek zinciri sürdürür, bir turda tahtayı boşaltırsın.");
+  T.en.push("Fanorona · the war board of Madagascar", "Take a whole line by approach or by withdrawal; change direction to keep the chain going and sweep the board in a single turn.");
+  T.tr.push('Ay Halkası · sayınla rakibine yön ver', 'Taşının sayısı rakibini o kadar dilim ileri yollar. Dilimleri doldur, çoğunluğu al, rakibini zor dilime gönder.');
+  T.en.push('Moon Ring · steer your rival with numbers', 'The number of your space sends your rival that many sectors ahead. Fill sectors, win majorities, send your rival where it hurts.');
+  T.tr.push('Buz İzi · kristali al, izini kır', 'Taşını kaydır, durduğun karenin kristallerini topla. Geçtiğin buz kırılır: yolunu açık tut, rakibini kıstır.');
+  T.en.push('Ice Trail · take the crystal, break the trail', 'Slide your piece and collect the crystals where you stop. The ice you cross breaks: keep your path open and trap your rival.');
+  T.tr.push('Fener Ağı · üç feneri tek zincirle bağla', 'Kıyıya taş koy, zincirini fenerlere ulaştır. Fenerler ortak: üçüne ilk ulaşan kazanır, rakibin yolunu kesen yaşar.');
+  T.en.push('Beacon Bay · link three beacons with one chain', 'Place stones on the shore and reach the beacons with your chain. Beacons are shared: first to three wins, and cutting your rival\'s path keeps you alive.');
+  T.tr.push('İkiz İz · baklava kur, üçlüden kaç', 'Dört komşuyu kendi taşınla doldur, baklavayı kapat. Ama üç taşı yan yana dizersen puan rakibe gider. İlk iki puan kazanır.');
+  T.en.push('Twin Trace · build diamonds, dodge triples', 'Fill the four neighbours of a point to close a diamond. Line up three in a row and your rival scores. First to two points wins.');
+  T.tr.push('Gelgit · akıntıyı yönet, fenerleri tut', 'Kenardan taşını gönder, öndekileri it, rakibi fenerden ya da tahtadan at. Her üç hamlede bir tuttuğun fenerler puan getirir; 18 hamlede kazanan belli olur.');
+  T.en.push('Tide Shift · rule the tide, hold the beacons', 'Send your stone in from the edge, push those ahead, knock rivals off a beacon or off the board. Every third move your beacons score; 18 moves decide it.');
+  T.tr.push('Yıldız Dokusu · yıldızları bağla, göğü doku', 'Her taş altı üçgenin köşesidir. Çoğunluğu al, tek renk üçgenlerle puanı katla; ama bir yanlış yıldız rakibe de puan dokur.');
+  T.en.push('Star Weave · link the stars, weave the sky', 'Every stone is a corner of six triangles. Take the majority, double up with single-colour triangles; one wrong star weaves points for your rival too.');
+  T.tr.push("Bizans Satrancı · yuvarlak tahtada satranç", "Dört halkalı yuvarlak tahtada kadim satranç. Fil iki kare sıçrar, vezir tek adım gider; şahı mat eden kazanır.");
+  T.en.push("Byzantine Chess · chess on a round board", "Ancient chess on a round board of four rings. The bishop leaps two squares, the queen steps one; checkmate wins.");
+  T.tr.push("Toguz Korgool · Kırgız dokuz çukur oyunu", "Dokuz çukurlu iki sıra, yüz altmış iki taş. Taşları dağıt, çift sayıyı al, tuz kur; seksen iki taşı ilk toplayan kazanır.");
+  T.en.push("Toguz Korgool · the Kyrgyz nine-hole game", "Two rows of nine holes, one hundred sixty-two stones. Sow, capture even counts, claim a tuz; first to eighty-two stones wins.");
+  T.tr.push("Tilki ve Kazlar · tek tilki, bir sürü kaz", "Haç biçimli tahtada av oyunu. Tilki atlayarak kaz yakalar, kazlar ileri yürüyerek onu kıstırmaya çalışır.");
+  T.en.push("Fox and Geese · one fox, a flock of geese", "A hunt game on a cross-shaped board. The fox captures by jumping; the geese march forward to trap it.");
+  T.tr.push("Hasami Shogi · iki yandan sıkıştır", "Japonya'nın dokuz taşlı sıkıştırma oyunu. Taşlar düz çizgide yürür; rakip taşı iki taşının arasına alan onu tahtadan kaldırır.");
+  T.en.push("Hasami Shogi · trap from both sides", "Japan's nine-piece trapping game. Pieces slide in straight lines; sandwich an enemy piece between two of yours to take it.");
+  T.tr.push("Dört Mühür · kenarları eşleştir", "Mühürlü üçgen taşları altıgen tahtaya, değen her kenarda aynı mühür olacak biçimde koy. Çok kenar bağlayan çok puan alır.");
+  T.en.push("Four Seals · match the edges", "Place sealed triangle tiles on the hexagon board so every touching edge shows the same seal. Link more edges, score more points.");
+  T.tr.push("Kōnane · Hawaii atlama oyunu", "Hawaii'nin kadim taş oyunu. Taşlar yalnız rakip taşın üstünden atlayarak ilerler; hamlesi kalmayan kaybeder.");
+  T.en.push("Kōnane · the Hawaiian jumping game", "An ancient stone game of Hawaii. Stones move only by jumping over enemy stones; whoever runs out of moves loses.");
+  T.tr.push("Senet · firavunların yolculuk oyunu", "Eski Mısır'ın otuz kareli yarış oyunu. Çubukları at, taşlarını yoldan geçir, rakibini geri yolla; hepsini ilk çıkaran kazanır.");
+  T.en.push("Senet · the pharaohs' journey game", "Ancient Egypt's race game of thirty squares. Throw the sticks, move your pieces along the path, send your rival back; bear off all first to win.");
+  T.tr.push("Mū Tōrere · Māori yıldız oyunu", "Sekiz kollu yıldızda dörder taşla oynanan Māori oyunu. Taşlar boş noktaya kayar; rakibini hamlesiz bırakan kazanır.");
+  T.en.push("Mū Tōrere · the Māori star game", "A Māori game on an eight-pointed star, four stones each. Stones slide into the empty point; leave your rival without a move to win.");
+  T.tr.push("Ur · kraliyet mezarının oyunu", "Dört bin yıllık Mezopotamya yarış oyunu. Dört üçgen zarı at, rozetlere bas, rakibini başa yolla; yedi taşı ilk çıkaran kazanır.");
+  T.en.push("Ur · the game of the royal tomb", "A four-thousand-year-old race game from Mesopotamia. Throw four pyramid dice, land on rosettes, send your rival home; bear off seven first to win.");
   function dil() {
     let l = (typeof I18N !== 'undefined' && I18N && I18N.lang) || (typeof document !== 'undefined' && document.documentElement.lang) || 'tr';
     if (T[l]) return l; l = String(l).split('-')[0]; return T[l] ? l : 'en';
